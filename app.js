@@ -206,15 +206,9 @@ render();
   soundToggle?.addEventListener("click",startAmbientSound);
 
   if(intro){
-    let alreadySeen=false;
-    try{alreadySeen=sessionStorage.getItem("campusfind-intro-seen")==="1";sessionStorage.setItem("campusfind-intro-seen","1");}catch(error){}
-    const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dismiss=()=>{intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),600);};
-    if(alreadySeen||reduceMotion){intro.remove();}
-    else{
-      const timer=window.setTimeout(dismiss,4700);
-      skip?.addEventListener("click",()=>{window.clearTimeout(timer);dismiss();});
-    }
+    const timer=window.setTimeout(dismiss,4700);
+    skip?.addEventListener("click",()=>{window.clearTimeout(timer);dismiss();});
   }
 
   const progress=$("pageProgress");
