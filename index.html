@@ -15,7 +15,7 @@
   <header class="topbar">
     <a class="brand" href="#" aria-label="CampusFind home"><span class="brand-mark">C</span><span>Campus<span class="brand-light">Find</span><small>SMIU COMMUNITY</small></span></a>
     <nav class="nav-links" id="navLinks" aria-label="Main navigation">
-      <a class="active" href="#home">Home</a><a href="#browse">Browse items</a><a href="#id-recovery">ID recovery</a><a href="#how">How it works</a>
+      <a class="active" href="#home">Home</a><a href="#browse">Browse items</a><a href="#how">How it works</a>
     </nav>
     <div class="nav-actions"><button class="btn btn-quiet" id="navReport">＋ Report an item</button><button class="avatar" title="CampusFind demo profile">S</button></div>
     <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
@@ -37,29 +37,6 @@
         <div class="floating-item phone">▯</div><div class="floating-item keys">⚿</div><div class="floating-item tag">FOUND<br><b>!</b></div>
         <div class="art-shadow"></div>
       </div>
-    </section>
-
-
-    <section class="recovery-section" id="id-recovery">
-      <div class="recovery-heading"><div class="eyebrow dark-eyebrow">CAMPUSFIND ID RECOVERY</div><h2>Lost student ID?<br><span>Find its way home.</span></h2><p>Every registered demo ID gets a unique recovery code. Enter the code printed on the card to find its registered contact details.</p></div>
-      <div class="recovery-columns">
-        <div class="recovery-panel lookup-panel">
-          <div class="panel-icon">⌕</div><h3>Find an ID card</h3><p>Enter the recovery code printed on the back of the student ID.</p>
-          <form id="lookupForm" class="recovery-form"><label>Recovery code<input id="lookupCode" placeholder="e.g. CF-7K2P-9M" maxlength="12" autocomplete="off" required></label><button class="btn btn-primary" type="submit">Find student <span>→</span></button></form>
-          <div id="lookupResult" class="lookup-result hidden" aria-live="polite"></div>
-          <div class="sample-codes"><span>Try demo codes:</span><button type="button" class="sample-code" data-code="CF-7K2P-9M">CF-7K2P-9M</button><button type="button" class="sample-code" data-code="CF-4D8Q-2R">CF-4D8Q-2R</button></div>
-        </div>
-        <div class="recovery-panel register-panel">
-          <div class="panel-icon">＋</div><h3>Register a demo ID</h3><p>Simulate the university process by adding a sample student and generating a unique code.</p>
-          <form id="registerForm" class="recovery-form">
-            <label>Student name<input id="studentName" maxlength="60" placeholder="e.g. Amina Ahmed" required></label>
-            <div class="form-row"><label>Email address<input id="studentEmail" type="email" maxlength="90" placeholder="student@example.com" required></label><label>Phone number<input id="studentPhone" type="tel" maxlength="25" placeholder="0300 0000000" required></label></div>
-            <button class="btn btn-primary" type="submit">Generate recovery code <span>✦</span></button>
-          </form>
-          <div id="generatedCode" class="generated-code hidden" aria-live="polite"></div>
-        </div>
-      </div>
-      <p class="recovery-warning"><b>Demo privacy notice:</b> Use fictional student details only. This prototype stores records in this browser and displays the entered contact details after a matching code. It is not connected to SMIU or a secure university database.</p>
     </section>
 \n    <section class="stats" aria-label="CampusFind statistics">
       <div class="stat"><span class="stat-icon blue">▤</span><div><strong id="statTotal">0</strong><small>Total reports</small></div></div>
@@ -102,6 +79,8 @@
         <label>Description<textarea id="itemDescription" maxlength="240" rows="3" placeholder="Add colour, brand or any details that can help identify it..." required></textarea></label>
         <div class="form-row"><label>Location<input id="itemLocation" maxlength="70" placeholder="e.g. Library, ground floor" required></label><label>Date<input id="itemDate" type="date" required></label></div>
         <label>Contact information <span class="optional">(optional)</span><input id="itemContact" maxlength="80" placeholder="Email or preferred way to contact you"></label>
+        <label>Upload item picture <span class="optional">(optional · JPG, PNG or WebP, up to 5 MB)</span><input id="itemImage" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <div class="image-preview hidden" id="imagePreviewWrap"><img id="imagePreview" alt="Selected item preview"><button type="button" class="text-button" id="removeImage">Remove picture</button></div>
         <div class="form-error hidden" id="formError"></div>
         <div class="modal-actions"><button type="button" class="btn btn-outline" id="cancelModal">Cancel</button><button type="submit" class="btn btn-primary">Publish report <span>→</span></button></div>
         <p class="privacy-note">Please don't post passwords, private student IDs or other sensitive information.</p>
@@ -109,7 +88,6 @@
     </div>
   </div>
   <div class="toast hidden" id="toast" role="status"></div>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
