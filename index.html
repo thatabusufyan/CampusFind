@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=campusfind-7">
+  <link rel="stylesheet" href="style.css?v=campusfind-8">
 </head>
 <body>
   <div class="page-progress" id="pageProgress" aria-hidden="true"></div>
@@ -80,9 +80,9 @@
         <div class="id-card-preview"><div class="id-card-top"><span class="id-card-seal">S</span><span> SINDH MADRESSATUL ISLAM UNIVERSITY<small>STUDENT ID · CAMPUSFIND RETURN CODE</small></span></div><div class="id-card-lines"><i></i><i></i><i></i></div><div class="id-card-code"><small>RETURN CODE</small><strong id="generatedIdCode">CF-••••••</strong></div></div>
         <h3>Register your ID card</h3>
         <p>Generate a unique return code and add it to your student ID. Anyone with the code can view the contact details you register here.</p>
-        <form id="idRegisterForm">
-          <label>Student name<input id="idStudentName" maxlength="60" placeholder="Your name" required></label>
-          <label>University email<input id="idStudentEmail" type="email" maxlength="100" placeholder="name@smiu.edu.pk" required></label>
+        <form id="idRegisterForm" autocomplete="off">
+          <label>Student name<input id="idStudentName" maxlength="60" autocomplete="off" placeholder="Your name" required></label>
+          <label>University email<input id="idStudentEmail" type="email" maxlength="100" autocomplete="off" placeholder="name@smiu.edu.pk" required></label>
           
           <p class="privacy-note">Important: your name and university email will be visible to anyone who has your recovery code. Your phone number is not collected.</p>
           <button class="btn btn-primary" type="submit">Generate my recovery code</button>
@@ -99,7 +99,7 @@
         <article class="step"><span class="step-number">03</span><div class="step-icon">♡</div><h3>Reconnect</h3><p>Use the report details to coordinate a safe return with the owner.</p></article>
       </div>
     </section>
-    <section class="notice"><span>ⓘ</span><p><b>Student project demo:</b> Reports are saved in this browser on this device. This prototype does not yet use a shared university database, so other students on different devices won't see your reports.</p></section>
+    <section class="notice"><span>ⓘ</span><p><b>Student project:</b> Reports are saved in this browser on this device. This prototype does not yet use a shared university database, so other students on different devices won't see your reports.</p></section>
   </main>
   <footer><a class="brand footer-brand" href="#"><span class="brand-mark">C</span><span>Campus<span class="brand-light">Find</span><small>SMIU COMMUNITY</small></span></a><span>Built to bring campus belongings back home.</span><span>© 2026 CampusFind · Student project</span></footer>
 
@@ -121,6 +121,6 @@
     </div>
   </div>
   <div class="toast hidden" id="toast" role="status"></div>
-  <script src="app.js?v=campusfind-7"></script>
+  <script src="app.js?v=campusfind-8"></script>
 </body>
 </html>
