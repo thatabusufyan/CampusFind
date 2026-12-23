@@ -184,13 +184,40 @@ render();
 
 
 
-/* CampusFind intro sound — rain, birds and flowing water */
+/* CampusFind intro sound — soft cinematic humming swell */
 (function(){
   const intro=$("introScreen");
-  const ambience=new Audio("assets/campusfind-intro.mp3");
-  ambience.preload="auto";
-  ambience.volume=0.78;
-  ambience.play().catch(()=>{});
+  let soundStarted=false;
+  function playSoftSwell(){
+    if(soundStarted)return;
+    soundStarted=true;
+    try{
+      const AudioContext=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContext)return;
+      const context=new AudioContext();
+      const master=context.createGain();
+      master.gain.setValueAtTime(0.0001,context.currentTime);
+      master.gain.exponentialRampToValueAtTime(0.20,context.currentTime+0.65);
+      master.gain.setValueAtTime(0.20,context.currentTime+1.25);
+      master.gain.exponentialRampToValueAtTime(0.0001,context.currentTime+4.35);
+      master.connect(context.destination);
+      // A warm, rounded two-note hum with a gentle upward glide.
+      [110,164.81,220].forEach((frequency,index)=>{
+        const oscillator=context.createOscillator();
+        const voice=context.createGain();
+        oscillator.type="sine";
+        oscillator.frequency.setValueAtTime(frequency*0.94,context.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(frequency*1.035,context.currentTime+1.8);
+        voice.gain.value=index===0?0.58:(index===1?0.22:0.08);
+        oscillator.connect(voice);voice.connect(master);
+        oscillator.start(context.currentTime);
+        oscillator.stop(context.currentTime+4.5);
+      });
+      window.setTimeout(()=>context.close().catch(()=>{}),5000);
+    }catch(error){console.warn("Intro sound unavailable:",error);}
+  }
+  // Attempt autoplay; browsers may require the visitor's first interaction.
+  playSoftSwell();
   if(intro){
     const dismiss=()=>{intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),600);};
     window.setTimeout(dismiss,4700);
