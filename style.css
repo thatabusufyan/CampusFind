@@ -340,3 +340,31 @@ footer{border-color:#dfd2ba;color:#827760}.footer-brand{color:#3b4030}
 .intro-controls{display:none!important}
 @keyframes cleanLogoZoom{0%{opacity:0;transform:translateZ(-500px) scale(.28)}18%{opacity:1;transform:translateZ(0) scale(1)}60%{opacity:1;transform:translateZ(0) scale(1)}100%{opacity:0;transform:translateZ(850px) scale(3.7)}}
 @media(prefers-reduced-motion:reduce){.intro-screen{display:grid!important}.logo-emblem{animation:cleanLogoZoom 3.2s ease both!important}}
+
+
+/* Intro now waits for the visitor's tap before the logo animation and birdsong */
+.logo-emblem{animation:none;opacity:1;transform:none}
+.cinema-logo{animation:none;opacity:1;transform:none}
+.cinema-wordmark,.cinema-tagline{opacity:1;animation:none}
+.intro-start-btn{
+  position:absolute;top:calc(50% + 218px);left:50%;transform:translateX(-50%);
+  border:1px solid #e6bd79;background:#e6bd79;color:#344331;
+  border-radius:999px;padding:13px 25px;font:700 13px "DM Sans",sans-serif;
+  letter-spacing:.2px;box-shadow:0 8px 28px #1c2c2340;cursor:pointer;
+  transition:transform .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.intro-start-btn span{margin-left:8px;font-size:16px}
+.intro-start-btn:hover{background:#f0ce8d;box-shadow:0 10px 32px #1c2c2355;transform:translateX(-50%) translateY(-2px)}
+.intro-start-btn:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.intro-screen.is-started .logo-emblem{animation:cleanLogoZoom 3.2s cubic-bezier(.55,.05,.8,.35) both}
+.intro-screen.is-started .cinema-logo{animation:logoFade .8s ease both}
+.intro-screen.is-started .cinema-wordmark{animation:wordmarkReveal .8s ease 2.85s both}
+.intro-screen.is-started .cinema-tagline{animation:wordmarkReveal .7s ease 3.05s both}
+.intro-screen.is-started .intro-start-btn{pointer-events:none;opacity:0;transition:opacity .25s ease}
+@media(max-width:600px){
+  .intro-start-btn{top:calc(50% + 198px);padding:12px 23px}
+}
+@media(prefers-reduced-motion:reduce){
+  .intro-screen.is-started .logo-emblem{animation:cleanLogoZoom .5s ease both!important}
+  .intro-screen.is-started .cinema-wordmark,.intro-screen.is-started .cinema-tagline{animation-duration:.3s!important}
+}
