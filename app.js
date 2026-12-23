@@ -184,43 +184,56 @@ render();
 
 
 
-/* CampusFind intro sound — warm, audible chime with browser autoplay fallback */
+/* CampusFind intro sound — schedule only after AudioContext is actually running */
 (function(){
   const intro=$("introScreen");
-  let audioContext=null, soundStarted=false;
-  const playIntroSound=()=>{
-    if(soundStarted){if(audioContext&&audioContext.state==="suspended")audioContext.resume().catch(()=>{});return;}
+  let audioContext=null, soundStarted=false, starting=false;
+  const scheduleSound=()=>{
+    if(soundStarted||!audioContext||audioContext.state!=="running")return;
+    soundStarted=true;
+    const now=audioContext.currentTime;
+    const master=audioContext.createGain();
+    master.gain.setValueAtTime(0,now);
+    master.gain.linearRampToValueAtTime(.55,now+.25);
+    master.gain.setValueAtTime(.55,now+3.8);
+    master.gain.exponentialRampToValueAtTime(.001,now+5.2);
+    master.connect(audioContext.destination);
+    // Bright, layered soft fanfare with audible midrange for built-in laptop speakers.
+    [261.63,329.63,392.00,523.25,659.25].forEach((frequency,index)=>{
+      const osc=audioContext.createOscillator();
+      const toneGain=audioContext.createGain();
+      osc.type=index<3?"triangle":"sine";
+      osc.frequency.value=frequency;
+      toneGain.gain.value=[.20,.18,.15,.12,.08][index];
+      osc.connect(toneGain);toneGain.connect(master);
+      osc.start(now);osc.stop(now+5.25);
+    });
+    // A gentle upper harmonic gives small speakers more audible presence.
+    const shimmer=audioContext.createOscillator(), shimmerGain=audioContext.createGain();
+    shimmer.type="sine";shimmer.frequency.value=1046.5;shimmerGain.gain.value=.035;
+    shimmer.connect(shimmerGain);shimmerGain.connect(master);
+    shimmer.start(now+.12);shimmer.stop(now+4.8);
+  };
+  const startSound=()=>{
+    if(soundStarted||starting)return;
     const AudioContextClass=window.AudioContext||window.webkitAudioContext;
     if(!AudioContextClass)return;
     try{
       audioContext=audioContext||new AudioContextClass();
-      if(audioContext.state==="suspended")audioContext.resume().catch(()=>{});
-      const now=audioContext.currentTime;
-      const master=audioContext.createGain();
-      master.gain.setValueAtTime(0,now);
-      master.gain.linearRampToValueAtTime(.32,now+.35);
-      master.gain.setValueAtTime(.32,now+3.7);
-      master.gain.linearRampToValueAtTime(0,now+4.65);
-      master.connect(audioContext.destination);
-      // Higher, harmonically rich notes so the sound is audible on laptop speakers.
-      [261.63,329.63,392.00,523.25].forEach((frequency,index)=>{
-        const osc=audioContext.createOscillator();
-        const toneGain=audioContext.createGain();
-        const filter=audioContext.createBiquadFilter();
-        osc.type=index===3?"sine":"triangle";
-        osc.frequency.setValueAtTime(frequency,now);
-        filter.type="lowpass";filter.frequency.value=1800;
-        toneGain.gain.setValueAtTime([.24,.19,.16,.10][index],now);
-        osc.connect(filter);filter.connect(toneGain);toneGain.connect(master);
-        osc.start(now);osc.stop(now+4.7);
+      starting=true;
+      const resume=audioContext.state==="running"?Promise.resolve():audioContext.resume();
+      resume.then(()=>{
+        starting=false;
+        scheduleSound();
+      }).catch(()=>{
+        starting=false;
       });
-      soundStarted=true;
-    }catch(error){/* Audio remains optional if the browser/device blocks Web Audio. */}
+    }catch(error){starting=false;}
   };
-  // Attempt autoplay; if Chrome blocks it, start on the first user gesture.
-  playIntroSound();
+  // Browsers may reject the first autoplay attempt. The first genuine user gesture retries it.
+  startSound();
   ["pointerdown","keydown","touchstart"].forEach(type=>{
-    document.addEventListener(type,playIntroSound,{once:true,passive:true});
+    document.addEventListener(type,startSound,{passive:true});
   });
   if(intro){
     const dismiss=()=>{intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),600);};
