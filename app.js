@@ -189,7 +189,7 @@ render();
   const intro=$("introScreen");
   let audioContext=null, soundStarted=false;
   const playIntroSound=()=>{
-    if(soundStarted)return;
+    if(soundStarted){if(audioContext&&audioContext.state==="suspended")audioContext.resume().catch(()=>{});return;}
     const AudioContextClass=window.AudioContext||window.webkitAudioContext;
     if(!AudioContextClass)return;
     try{
