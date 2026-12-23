@@ -184,35 +184,42 @@ render();
 
 
 
-/* CampusFind intro sound — schedule only after AudioContext is actually running */
+/* CampusFind intro sound — gentle garden birdsong */
 (function(){
   const intro=$("introScreen");
   let audioContext=null, soundStarted=false, starting=false;
-  const scheduleSound=()=>{
+  const scheduleBirdsong=()=>{
     if(soundStarted||!audioContext||audioContext.state!=="running")return;
     soundStarted=true;
     const now=audioContext.currentTime;
     const master=audioContext.createGain();
     master.gain.setValueAtTime(0,now);
-    master.gain.linearRampToValueAtTime(.55,now+.25);
-    master.gain.setValueAtTime(.55,now+3.8);
-    master.gain.exponentialRampToValueAtTime(.001,now+5.2);
+    master.gain.linearRampToValueAtTime(.13,now+.55);
+    master.gain.setValueAtTime(.13,now+3.7);
+    master.gain.linearRampToValueAtTime(0,now+5.4);
     master.connect(audioContext.destination);
-    // Bright, layered soft fanfare with audible midrange for built-in laptop speakers.
-    [261.63,329.63,392.00,523.25,659.25].forEach((frequency,index)=>{
+    // Short, airy bird calls: small rising/falling whistles, not musical piano tones.
+    const chirps=[
+      [0.35,2450,3150,.16],[0.62,2850,3500,.13],[1.22,2200,2950,.18],
+      [1.48,3100,3650,.12],[2.15,2550,3250,.16],[2.42,2850,3350,.12],
+      [3.05,2300,3050,.18],[3.38,3000,3550,.12],[4.05,2450,3200,.16]
+    ];
+    chirps.forEach(([offset,from,to,duration])=>{
       const osc=audioContext.createOscillator();
-      const toneGain=audioContext.createGain();
-      osc.type=index<3?"triangle":"sine";
-      osc.frequency.value=frequency;
-      toneGain.gain.value=[.20,.18,.15,.12,.08][index];
-      osc.connect(toneGain);toneGain.connect(master);
-      osc.start(now);osc.stop(now+5.25);
+      const envelope=audioContext.createGain();
+      const filter=audioContext.createBiquadFilter();
+      const t=now+offset;
+      osc.type="sine";
+      osc.frequency.setValueAtTime(from,t);
+      osc.frequency.exponentialRampToValueAtTime(to,t+duration*.48);
+      osc.frequency.exponentialRampToValueAtTime(from*.92,t+duration);
+      filter.type="bandpass";filter.frequency.value=(from+to)/2;filter.Q.value=1.1;
+      envelope.gain.setValueAtTime(0,t);
+      envelope.gain.linearRampToValueAtTime(.18,t+.025);
+      envelope.gain.exponentialRampToValueAtTime(.001,t+duration);
+      osc.connect(filter);filter.connect(envelope);envelope.connect(master);
+      osc.start(t);osc.stop(t+duration+.02);
     });
-    // A gentle upper harmonic gives small speakers more audible presence.
-    const shimmer=audioContext.createOscillator(), shimmerGain=audioContext.createGain();
-    shimmer.type="sine";shimmer.frequency.value=1046.5;shimmerGain.gain.value=.035;
-    shimmer.connect(shimmerGain);shimmerGain.connect(master);
-    shimmer.start(now+.12);shimmer.stop(now+4.8);
   };
   const startSound=()=>{
     if(soundStarted||starting)return;
@@ -222,15 +229,10 @@ render();
       audioContext=audioContext||new AudioContextClass();
       starting=true;
       const resume=audioContext.state==="running"?Promise.resolve():audioContext.resume();
-      resume.then(()=>{
-        starting=false;
-        scheduleSound();
-      }).catch(()=>{
-        starting=false;
-      });
+      resume.then(()=>{starting=false;scheduleBirdsong();}).catch(()=>{starting=false;});
     }catch(error){starting=false;}
   };
-  // Browsers may reject the first autoplay attempt. The first genuine user gesture retries it.
+  // Attempt autoplay; retry on the first user gesture if the browser blocks it.
   startSound();
   ["pointerdown","keydown","touchstart"].forEach(type=>{
     document.addEventListener(type,startSound,{passive:true});
