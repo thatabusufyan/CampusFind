@@ -133,8 +133,24 @@ $("itemGrid").addEventListener("click",event=>{
 });
 
 /* ID card recovery-code registry (local prototype only) */
-function getIdRegistry(){try{return JSON.parse(localStorage.getItem(ID_REGISTRY_KEY)||"[]");}catch{return [];}}
-function makeRecoveryCode(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let code="CF-";for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];return code;}
+function getIdRegistry(){
+  try{
+    const entries=JSON.parse(localStorage.getItem(ID_REGISTRY_KEY)||"[]");
+    // Remove phone numbers saved by older versions; the current system uses email only.
+    const safeEntries=entries.map(({phone,...entry})=>entry);
+    if(entries.some(entry=>Object.prototype.hasOwnProperty.call(entry,"phone"))){
+      localStorage.setItem(ID_REGISTRY_KEY,JSON.stringify(safeEntries));
+    }
+    return safeEntries;
+  }catch{return [];}
+}
+function makeRecoveryCode(){
+  const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes=new Uint8Array(6);
+  if(window.crypto?.getRandomValues)window.crypto.getRandomValues(bytes);
+  else for(let i=0;i<6;i++)bytes[i]=Math.floor(Math.random()*256);
+  return "CF-"+Array.from(bytes,byte=>chars[byte%chars.length]).join("");
+}
 $("idRegisterForm").addEventListener("submit",event=>{
   event.preventDefault();
   const name=$("idStudentName").value.trim(),email=$("idStudentEmail").value.trim();
@@ -144,6 +160,7 @@ $("idRegisterForm").addEventListener("submit",event=>{
   try{localStorage.setItem(ID_REGISTRY_KEY,JSON.stringify(registry));}
   catch(error){$("idRegisterResult").textContent="Could not save your details in this browser."; $("idRegisterResult").classList.remove("hidden");return;}
   $("generatedIdCode").textContent=code;
+  $("idRegisterForm").reset();
   $("idRegisterResult").innerHTML="Your recovery code is <strong>"+escapeHTML(code)+"</strong>. Add this code to your ID card. Keep it private until printed.";
   $("idRegisterResult").classList.remove("hidden");
 });
@@ -151,6 +168,7 @@ $("idLookupForm").addEventListener("submit",event=>{
   event.preventDefault();
   const code=$("idLookupCode").value.trim().toUpperCase(),entry=getIdRegistry().find(item=>item.code===code);
   const result=$("idLookupResult");result.classList.remove("hidden");
+  $("idLookupForm").reset();
   if(!entry){result.textContent="No registered ID card matches that code. Check the code and try again.";return;}
   result.innerHTML="<strong>Card owner: "+escapeHTML(entry.name)+"</strong><br>University email: <a href=\"mailto:"+escapeHTML(entry.email)+"\">"+escapeHTML(entry.email)+"</a><br><span>Contact the owner directly to arrange a safe return of the card.</span>";
 });
