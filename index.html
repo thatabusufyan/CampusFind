@@ -9,13 +9,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=campusfind-4">
+  <link rel="stylesheet" href="style.css?v=campusfind-5">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#" aria-label="CampusFind home"><span class="brand-mark">C</span><span>Campus<span class="brand-light">Find</span><small>SMIU COMMUNITY</small></span></a>
     <nav class="nav-links" id="navLinks" aria-label="Main navigation">
-      <a class="active" href="#home">Home</a><a href="#browse">Browse items</a><a href="#how">How it works</a>
+      <a class="active" href="#home">Home</a><a href="#browse">Browse items</a><a href="#id-finder">ID card finder</a><a href="#how">How it works</a>
     </nav>
     <div class="nav-actions"><button class="btn btn-quiet" id="navReport">＋ Report an item</button><button class="avatar" title="CampusFind" aria-label="CampusFind">S</button></div>
     <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
@@ -60,6 +60,32 @@
       <div class="empty-state hidden" id="emptyState"><div class="empty-icon">⌕</div><h3>No matching reports</h3><p>Try another search or clear your filters.</p><button class="btn btn-outline" id="emptyClear">Clear filters</button></div>
     </section>
 
+
+    <section class="id-finder-section" id="id-finder">
+      <div class="id-finder-copy">
+        <div class="eyebrow dark-eyebrow">A CAMPUS ID, A WAY BACK</div>
+        <h2>Found an SMIU ID card?</h2>
+        <p>Enter the recovery code printed on the card. We'll show the owner's safe return-contact details without exposing their full personal information.</p>
+        <form id="idLookupForm" class="id-lookup-form">
+          <label for="idLookupCode">ID card recovery code</label>
+          <div class="id-lookup-input"><input id="idLookupCode" maxlength="12" placeholder="e.g. CF-7K2P9Q" autocomplete="off" required><button class="btn btn-primary" type="submit">Find owner →</button></div>
+          <div class="id-lookup-result hidden" id="idLookupResult" aria-live="polite"></div>
+        </form>
+      </div>
+      <div class="id-register-card">
+        <div class="id-card-preview"><div class="id-card-top"><span class="id-card-seal">S</span><span> SINDH MADRESSATUL ISLAM UNIVERSITY<small>STUDENT ID · CAMPUSFIND RETURN CODE</small></span></div><div class="id-card-lines"><i></i><i></i><i></i></div><div class="id-card-code"><small>RETURN CODE</small><strong id="generatedIdCode">CF-••••••</strong></div></div>
+        <h3>Register your ID card</h3>
+        <p>Generate a unique return code and keep it with your student ID.</p>
+        <form id="idRegisterForm">
+          <label>Student name<input id="idStudentName" maxlength="60" placeholder="Your name" required></label>
+          <label>University email<input id="idStudentEmail" type="email" maxlength="100" placeholder="name@sm iu.edu.pk" required></label>
+          <label>Phone number<input id="idStudentPhone" type="tel" maxlength="25" placeholder="Your contact number" required></label>
+          <button class="btn btn-primary" type="submit">Generate my recovery code</button>
+          <div class="id-register-result hidden" id="idRegisterResult" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
     <section class="how-section" id="how">
       <div class="how-intro"><div class="eyebrow">SIMPLE BY DESIGN</div><h2>Three steps.<br><span>One less worry.</span></h2><p>CampusFind keeps the process simple so you can focus on your day.</p></div>
       <div class="steps">
@@ -90,6 +116,6 @@
     </div>
   </div>
   <div class="toast hidden" id="toast" role="status"></div>
-  <script src="app.js?v=campusfind-4"></script>
+  <script src="app.js?v=campusfind-5"></script>
 </body>
 </html>
