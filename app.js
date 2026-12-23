@@ -213,24 +213,22 @@ render();
       attempt.then(()=>{soundStarted=true;}).catch(()=>{});
     }else soundStarted=true;
   }
-  // Mobile browsers require a real visitor gesture before audible playback.
-  playBirds();
-  const retrySound=()=>{
-    playBirds();
-    if(soundStarted){
-      window.removeEventListener("pointerdown",retrySound);
-      window.removeEventListener("touchstart",retrySound);
-      window.removeEventListener("click",retrySound);
-      window.removeEventListener("keydown",retrySound);
-    }
-  };
-  window.addEventListener("pointerdown",retrySound);
-  window.addEventListener("touchstart",retrySound,{passive:true});
-  window.addEventListener("click",retrySound);
-  window.addEventListener("keydown",retrySound);
+  // The visitor's tap starts both the intro animation and its birdsong.
   if(intro){
-    const dismiss=()=>{intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),600);};
-    window.setTimeout(dismiss,4700);
+    const startButton=$("introStart");
+    let introStarted=false;
+    const startIntro=()=>{
+      if(introStarted)return;
+      introStarted=true;
+      if(startButton)startButton.disabled=true;
+      intro.classList.add("is-started");
+      playBirds();
+      window.setTimeout(()=>{
+        intro.classList.add("is-leaving");
+        window.setTimeout(()=>intro.remove(),600);
+      },4400);
+    };
+    if(startButton)startButton.addEventListener("click",startIntro);
   }
   const progress=$("pageProgress");
   const updateProgress=()=>{
