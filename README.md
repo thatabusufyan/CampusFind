@@ -31,9 +31,9 @@ This version saves reports in the browser's localStorage. Reports remain on the 
 
 ## Publish with GitHub Pages
 1. Open the repository's **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select branch **main** and folder **/(root)**, then save.
-4. Wait for GitHub Pages to publish the site; the public URL will appear on that page.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. The workflow in `.github/workflows/pages.yml` deploys the site whenever changes are pushed to `main`.
+4. Wait for the **Deploy CampusFind to GitHub Pages** workflow to finish; the public URL is `https://thatabusufyan.github.io/CampusFind/`.
 
 ---
 Student ICT project prototype · 2026
