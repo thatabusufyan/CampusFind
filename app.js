@@ -184,56 +184,13 @@ render();
 
 
 
-/* CampusFind intro sound — gentle garden birdsong */
+/* CampusFind intro sound — rain, birds and flowing water */
 (function(){
   const intro=$("introScreen");
-  let audioContext=null, soundStarted=false, starting=false;
-  const scheduleBirdsong=()=>{
-    if(soundStarted||!audioContext||audioContext.state!=="running")return;
-    soundStarted=true;
-    const now=audioContext.currentTime;
-    const master=audioContext.createGain();
-    master.gain.setValueAtTime(0,now);
-    master.gain.linearRampToValueAtTime(.13,now+.55);
-    master.gain.setValueAtTime(.13,now+3.7);
-    master.gain.linearRampToValueAtTime(0,now+5.4);
-    master.connect(audioContext.destination);
-    // Short, airy bird calls: small rising/falling whistles, not musical piano tones.
-    const chirps=[
-      [0.35,2450,3150,.16],[0.62,2850,3500,.13],[1.22,2200,2950,.18],
-      [1.48,3100,3650,.12],[2.15,2550,3250,.16],[2.42,2850,3350,.12],
-      [3.05,2300,3050,.18],[3.38,3000,3550,.12],[4.05,2450,3200,.16]
-    ];
-    chirps.forEach(([offset,from,to,duration])=>{
-      const osc=audioContext.createOscillator();
-      const envelope=audioContext.createGain();
-      const filter=audioContext.createBiquadFilter();
-      const t=now+offset;
-      osc.type="sine";
-      osc.frequency.setValueAtTime(from,t);
-      osc.frequency.exponentialRampToValueAtTime(to,t+duration*.48);
-      osc.frequency.exponentialRampToValueAtTime(from*.92,t+duration);
-      filter.type="bandpass";filter.frequency.value=(from+to)/2;filter.Q.value=1.1;
-      envelope.gain.setValueAtTime(0,t);
-      envelope.gain.linearRampToValueAtTime(.18,t+.025);
-      envelope.gain.exponentialRampToValueAtTime(.001,t+duration);
-      osc.connect(filter);filter.connect(envelope);envelope.connect(master);
-      osc.start(t);osc.stop(t+duration+.02);
-    });
-  };
-  const startSound=()=>{
-    if(soundStarted||starting)return;
-    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-    if(!AudioContextClass)return;
-    try{
-      audioContext=audioContext||new AudioContextClass();
-      starting=true;
-      const resume=audioContext.state==="running"?Promise.resolve():audioContext.resume();
-      resume.then(()=>{starting=false;scheduleBirdsong();}).catch(()=>{starting=false;});
-    }catch(error){starting=false;}
-  };
-  // Try to play birdsong automatically when the intro loads. Browsers may block autoplay.
-  startSound();
+  const ambience=new Audio("assets/campusfind-intro.mp3");
+  ambience.preload="auto";
+  ambience.volume=0.78;
+  ambience.play().catch(()=>{});
   if(intro){
     const dismiss=()=>{intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),600);};
     window.setTimeout(dismiss,4700);
