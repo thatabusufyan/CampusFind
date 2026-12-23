@@ -184,80 +184,34 @@ render();
 
 
 
-/* CampusFind intro sound — original cinematic logo-reveal sting */
+/* CampusFind intro sound — uploaded garden birds recording */
 (function(){
   const intro=$("introScreen");
+  const birds=new Audio("assets/campusfind-birds.mp3");
+  birds.preload="auto";
+  birds.volume=0.95;
+  birds.loop=false;
   let soundStarted=false;
-  let audioContext=null;
-  function playLogoReveal(){
+  function playBirds(){
     if(soundStarted)return;
-    try{
-      const AudioContext=window.AudioContext||window.webkitAudioContext;
-      if(!AudioContext)return;
-      audioContext=audioContext||new AudioContext();
-      if(audioContext.state!=="running"){
-        audioContext.resume().then(()=>playLogoReveal()).catch(()=>{});
-        return;
-      }
-      soundStarted=true;
-      const ctx=audioContext,now=ctx.currentTime;
-      const master=ctx.createGain();
-      master.gain.setValueAtTime(0.0001,now);
-      master.gain.exponentialRampToValueAtTime(0.62,now+0.16);
-      master.gain.setValueAtTime(0.48,now+0.55);
-      master.gain.exponentialRampToValueAtTime(0.0001,now+3.35);
-      master.connect(ctx.destination);
-
-      // Deep, warm cinematic impact.
-      const bass=ctx.createOscillator(),bassGain=ctx.createGain();
-      bass.type="sine";
-      bass.frequency.setValueAtTime(92,now);
-      bass.frequency.exponentialRampToValueAtTime(43,now+0.72);
-      bassGain.gain.setValueAtTime(0.9,now);
-      bassGain.gain.exponentialRampToValueAtTime(0.001,now+1.25);
-      bass.connect(bassGain);bassGain.connect(master);
-      bass.start(now);bass.stop(now+1.3);
-
-      // Rich rising brass-like chord gives the reveal its memorable lift.
-      [146.83,220,293.66,369.99].forEach((frequency,index)=>{
-        const osc=ctx.createOscillator(),voice=ctx.createGain(),filter=ctx.createBiquadFilter();
-        osc.type=index===0?"triangle":"sawtooth";
-        osc.frequency.setValueAtTime(frequency*0.72,now+0.08);
-        osc.frequency.exponentialRampToValueAtTime(frequency,now+1.05);
-        filter.type="lowpass";
-        filter.frequency.setValueAtTime(420,now);
-        filter.frequency.exponentialRampToValueAtTime(2200,now+1.15);
-        voice.gain.setValueAtTime(0.0001,now);
-        voice.gain.exponentialRampToValueAtTime([0.22,0.10,0.065,0.035][index],now+0.38);
-        voice.gain.setValueAtTime([0.22,0.10,0.065,0.035][index],now+0.72);
-        voice.gain.exponentialRampToValueAtTime(0.0001,now+2.8);
-        osc.connect(filter);filter.connect(voice);voice.connect(master);
-        osc.start(now+0.04);osc.stop(now+2.9);
-      });
-
-      // Airy rising sweep and a soft sparkling tail.
-      const length=Math.floor(ctx.sampleRate*1.65);
-      const buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
-      for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
-      const noise=ctx.createBufferSource(),sweep=ctx.createBiquadFilter(),sweepGain=ctx.createGain();
-      noise.buffer=buffer;sweep.type="bandpass";
-      sweep.frequency.setValueAtTime(380,now);
-      sweep.frequency.exponentialRampToValueAtTime(5200,now+1.45);
-      sweep.Q.value=0.7;
-      sweepGain.gain.setValueAtTime(0.0001,now);
-      sweepGain.gain.exponentialRampToValueAtTime(0.22,now+0.85);
-      sweepGain.gain.exponentialRampToValueAtTime(0.0001,now+1.7);
-      noise.connect(sweep);sweep.connect(sweepGain);sweepGain.connect(master);
-      noise.start(now);noise.stop(now+1.7);
-
-      window.setTimeout(()=>ctx.close().catch(()=>{}),3900);
-    }catch(error){console.warn("Intro sound unavailable:",error);}
+    const attempt=birds.play();
+    if(attempt&&typeof attempt.then==="function"){
+      attempt.then(()=>{soundStarted=true;}).catch(()=>{});
+    }else soundStarted=true;
   }
-  // Try immediately; retry silently on the first normal page interaction if autoplay is blocked.
-  playLogoReveal();
-  const retrySound=()=>{playLogoReveal();if(soundStarted){window.removeEventListener("pointerdown",retrySound);window.removeEventListener("keydown",retrySound);}};
-  window.addEventListener("pointerdown",retrySound,{once:false});
-  window.addEventListener("keydown",retrySound,{once:false});
+  // Autoplay is attempted immediately; if blocked, start on the visitor's first ordinary interaction.
+  playBirds();
+  const retrySound=()=>{
+    playBirds();
+    if(soundStarted){
+      window.removeEventListener("pointerdown",retrySound);
+      window.removeEventListener("keydown",retrySound);
+      window.removeEventListener("touchstart",retrySound);
+    }
+  };
+  window.addEventListener("pointerdown",retrySound);
+  window.addEventListener("keydown",retrySound);
+  window.addEventListener("touchstart",retrySound,{passive:true});
   if(intro){
     const dismiss=()=>{intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),600);};
     window.setTimeout(dismiss,4700);
