@@ -11,6 +11,10 @@ function loadReports(){
   try{
     const saved = localStorage.getItem(STORAGE_KEY);
     if(saved) return JSON.parse(saved).filter(item=>!item.seed&&!String(item.id).startsWith("demo-"));
+    const old=JSON.parse(localStorage.getItem("campusfind-reports-v1")||"[]");
+    const migrated=old.filter(item=>!item.seed&&!String(item.id).startsWith("demo-")).map(item=>({...item,ownerId:item.ownerId||ownerId}));
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(migrated));
+    return migrated;
   }catch(error){ console.warn("Could not read saved reports:",error); }
   return [];
 }
@@ -73,6 +77,7 @@ function openModal(type){
 function closeModal(){
   $("reportModal").classList.add("hidden");document.body.style.overflow="";
   $("reportForm").reset();
+  $("imagePreviewWrap").classList.add("hidden");$("imagePreview").removeAttribute("src");
 }
 function clearFilters(){
   $("searchInput").value="";$("typeFilter").value="all";$("categoryFilter").value="all";$("sortFilter").value="newest";render();
