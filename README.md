@@ -8,7 +8,7 @@ A polished, responsive front-end prototype for a university lost-and-found board
 - Search, filter, and sort reports
 - Only the browser profile that created a report can mark it recovered or delete it
 - Dashboard statistics, refreshed visual design, and responsive layout
-- No pre-filled sample reports or ID recovery demo
+- No pre-filled sample reports
 
 ## Run locally
 Open `index.html` in a modern browser. Choose **Report lost item** or **I found something**, enter the details, and optionally attach a picture.
