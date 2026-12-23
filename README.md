@@ -37,3 +37,15 @@ This version saves reports in the browser's localStorage. Reports remain on the 
 
 ---
 Student ICT project prototype · 2026
+
+
+## Student ID Recovery demo
+
+CampusFind also includes a classroom demo of **ID Recovery**:
+
+1. Open the **ID recovery** section.
+2. Try one of the sample codes: `CF-7K2P-9M` or `CF-4D8Q-2R`.
+3. Register a fictional student to generate a new recovery code and QR code.
+4. Scan the QR code (or open its link) to fill in the recovery lookup automatically.
+
+**Important:** This is a front-end demonstration only. The records are stored in the current browser's local storage, and the contact details are shown after a matching code is entered. Do not enter real student information. A real university rollout needs an authenticated admin portal, a secure shared database, access controls, consent, and a privacy-safe contact process.
