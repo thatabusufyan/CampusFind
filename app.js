@@ -187,31 +187,47 @@ render();
 /* CampusFind intro sound — uploaded garden birds recording */
 (function(){
   const intro=$("introScreen");
-  const birds=new Audio("assets/campusfind-birds.mp3");
+  const birds=new Audio("assets/campusfind-birds.mp3?v=2");
   birds.preload="auto";
-  birds.volume=0.95;
+  birds.volume=1;
   birds.loop=false;
+  birds.playsInline=true;
   let soundStarted=false;
+  let soundContext=null;
+  try{
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(AudioContextClass){
+      soundContext=new AudioContextClass();
+      const source=soundContext.createMediaElementSource(birds);
+      const boost=soundContext.createGain();
+      boost.gain.value=1.4;
+      source.connect(boost);
+      boost.connect(soundContext.destination);
+    }
+  }catch(error){soundContext=null;}
   function playBirds(){
     if(soundStarted)return;
+    if(soundContext&&soundContext.state==="suspended")soundContext.resume().catch(()=>{});
     const attempt=birds.play();
     if(attempt&&typeof attempt.then==="function"){
       attempt.then(()=>{soundStarted=true;}).catch(()=>{});
     }else soundStarted=true;
   }
-  // Autoplay is attempted immediately; if blocked, start on the visitor's first ordinary interaction.
+  // Mobile browsers require a real visitor gesture before audible playback.
   playBirds();
   const retrySound=()=>{
     playBirds();
     if(soundStarted){
       window.removeEventListener("pointerdown",retrySound);
-      window.removeEventListener("keydown",retrySound);
       window.removeEventListener("touchstart",retrySound);
+      window.removeEventListener("click",retrySound);
+      window.removeEventListener("keydown",retrySound);
     }
   };
   window.addEventListener("pointerdown",retrySound);
-  window.addEventListener("keydown",retrySound);
   window.addEventListener("touchstart",retrySound,{passive:true});
+  window.addEventListener("click",retrySound);
+  window.addEventListener("keydown",retrySound);
   if(intro){
     const dismiss=()=>{intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),600);};
     window.setTimeout(dismiss,4700);
