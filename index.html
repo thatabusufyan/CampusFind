@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102b46">
+  <meta name="description" content="CampusFind helps university students report and reunite with lost belongings.">
+  <title>CampusFind — Lost & Found</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="CampusFind home"><span class="brand-mark">C</span><span>Campus<span class="brand-light">Find</span><small>SMIU COMMUNITY</small></span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a class="active" href="#home">Home</a><a href="#browse">Browse items</a><a href="#how">How it works</a>
+    </nav>
+    <div class="nav-actions"><button class="btn btn-quiet" id="navReport">＋ Report an item</button><button class="avatar" title="CampusFind demo profile">S</button></div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> MADE FOR THE SMIU COMMUNITY</div>
+        <h1>Lost something?<br><span>Let's find it.</span></h1>
+        <p>A little help from your campus community can make a big difference. Report lost belongings or help someone get theirs back.</p>
+        <div class="hero-buttons"><button class="btn btn-primary" id="heroLost">＋ Report lost item</button><button class="btn btn-outline" id="heroFound">＋ I found something</button></div>
+        <div class="hero-note"><span class="mini-avatars"><i>A</i><i>M</i><i>H</i></span><span>Students helping students, one item at a time.</span></div>
+      </div>
+      <div class="hero-art" aria-label="Illustration of a backpack and found belongings">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="art-card card-note"><span class="art-icon">✦</span><b>Good things<br>find their way</b><small>Campus community</small></div>
+        <div class="backpack"><div class="bag-handle"></div><div class="bag-top"></div><div class="bag-pocket"><span>CF</span></div><div class="bag-zip"></div></div>
+        <div class="floating-item phone">▯</div><div class="floating-item keys">⚿</div><div class="floating-item tag">FOUND<br><b>!</b></div>
+        <div class="art-shadow"></div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="CampusFind statistics">
+      <div class="stat"><span class="stat-icon blue">▤</span><div><strong id="statTotal">0</strong><small>Total reports</small></div></div>
+      <div class="stat"><span class="stat-icon orange">⌕</span><div><strong id="statLost">0</strong><small>Still lost</small></div></div>
+      <div class="stat"><span class="stat-icon green">⌖</span><div><strong id="statFound">0</strong><small>Found items</small></div></div>
+      <div class="stat"><span class="stat-icon purple">✓</span><div><strong id="statRecovered">0</strong><small>Reunited</small></div></div>
+    </section>
+
+    <section class="browse-section" id="browse">
+      <div class="section-heading"><div><div class="eyebrow dark-eyebrow">THE COMMUNITY BOARD</div><h2>Explore reported items</h2><p>Search the board and see if your missing item has turned up.</p></div><button class="btn btn-primary desktop-report" id="boardReport">＋ Add a report</button></div>
+      <div class="toolbar">
+        <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search item, details or location..." autocomplete="off"></label>
+        <select id="typeFilter" aria-label="Filter by report type"><option value="all">All reports</option><option value="Lost">Lost items</option><option value="Found">Found items</option><option value="Recovered">Recovered</option></select>
+        <select id="categoryFilter" aria-label="Filter by category"><option value="all">All categories</option><option>Electronics</option><option>Accessories</option><option>Books & Notes</option><option>Cards & Wallets</option><option>Keys</option><option>Other</option></select>
+        <select id="sortFilter" aria-label="Sort reports"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
+      </div>
+      <div class="results-line"><span id="resultCount">Showing all reports</span><button id="clearFilters" class="text-button">Clear filters</button></div>
+      <div class="item-grid" id="itemGrid" aria-live="polite"></div>
+      <div class="empty-state hidden" id="emptyState"><div class="empty-icon">⌕</div><h3>No matching reports</h3><p>Try another search or clear your filters.</p><button class="btn btn-outline" id="emptyClear">Clear filters</button></div>
+    </section>
+
+    <section class="how-section" id="how">
+      <div class="how-intro"><div class="eyebrow">SIMPLE BY DESIGN</div><h2>Three steps.<br><span>One less worry.</span></h2><p>CampusFind keeps the process simple so you can focus on your day.</p></div>
+      <div class="steps">
+        <article class="step"><span class="step-number">01</span><div class="step-icon">✎</div><h3>Post a report</h3><p>Share what went missing or what you found, along with useful details.</p></article>
+        <article class="step"><span class="step-number">02</span><div class="step-icon">⌕</div><h3>Search the board</h3><p>Browse reports and use filters to find items that match your description.</p></article>
+        <article class="step"><span class="step-number">03</span><div class="step-icon">♡</div><h3>Reconnect</h3><p>Use the report details to coordinate a safe return with the owner.</p></article>
+      </div>
+    </section>
+    <section class="notice"><span>ⓘ</span><p><b>Student project demo:</b> Reports are saved in this browser on this device. This prototype does not yet use a shared university database, so other students on different devices won't see your reports.</p></section>
+  </main>
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">C</span><span>Campus<span class="brand-light">Find</span><small>SMIU COMMUNITY</small></span></a><span>Built to bring campus belongings back home.</span><span>© 2026 CampusFind · Student project</span></footer>
+
+  <div class="modal-backdrop hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head"><div><div class="eyebrow dark-eyebrow">CAMPUS COMMUNITY BOARD</div><h2 id="modalTitle">Create a report</h2><p>Share a few details to help the right person find it.</p></div><button class="close-modal" id="closeModal" aria-label="Close">×</button></div>
+      <form id="reportForm">
+        <div class="form-row"><label>What are you reporting?<select id="reportType" required><option value="Lost">I lost an item</option><option value="Found">I found an item</option></select></label><label>Category<select id="reportCategory" required><option>Electronics</option><option>Accessories</option><option>Books & Notes</option><option>Cards & Wallets</option><option>Keys</option><option>Other</option></select></label></div>
+        <label>Item name<input id="itemName" maxlength="55" placeholder="e.g. Black wireless earbuds" required></label>
+        <label>Description<textarea id="itemDescription" maxlength="240" rows="3" placeholder="Add colour, brand or any details that can help identify it..." required></textarea></label>
+        <div class="form-row"><label>Location<input id="itemLocation" maxlength="70" placeholder="e.g. Library, ground floor" required></label><label>Date<input id="itemDate" type="date" required></label></div>
+        <label>Contact information <span class="optional">(optional)</span><input id="itemContact" maxlength="80" placeholder="Email or preferred way to contact you"></label>
+        <div class="form-error hidden" id="formError"></div>
+        <div class="modal-actions"><button type="button" class="btn btn-outline" id="cancelModal">Cancel</button><button type="submit" class="btn btn-primary">Publish report <span>→</span></button></div>
+        <p class="privacy-note">Please don't post passwords, private student IDs or other sensitive information.</p>
+      </form>
+    </div>
+  </div>
+  <div class="toast hidden" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
