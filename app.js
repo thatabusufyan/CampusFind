@@ -132,7 +132,14 @@ $("itemGrid").addEventListener("click",event=>{
   }
 });
 
-/* ID card recovery-code registry (local prototype only) */
+/* ID card recovery-code registry */
+window.addEventListener("pageshow",()=>{
+  $("idRegisterForm")?.reset();
+  $("idStudentName").value="";
+  $("idStudentEmail").value="";
+});
+
+
 function getIdRegistry(){
   try{
     const entries=JSON.parse(localStorage.getItem(ID_REGISTRY_KEY)||"[]");
