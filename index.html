@@ -69,7 +69,7 @@
       <div class="id-finder-copy">
         <div class="eyebrow dark-eyebrow">A CAMPUS ID, A WAY BACK</div>
         <h2>Found an SMIU ID card?</h2>
-        <p>Enter the recovery code printed on the card. We'll show the owner's safe return-contact details without exposing their full personal information.</p>
+        <p>Enter the recovery code printed on the card to see the student's name, full email address and phone number. This lets anyone who finds the card—even outside campus—contact its owner directly.</p>
         <form id="idLookupForm" class="id-lookup-form">
           <label for="idLookupCode">ID card recovery code</label>
           <div class="id-lookup-input"><input id="idLookupCode" maxlength="12" placeholder="e.g. CF-7K2P9Q" autocomplete="off" required><button class="btn btn-primary" type="submit">Find owner →</button></div>
@@ -79,11 +79,12 @@
       <div class="id-register-card">
         <div class="id-card-preview"><div class="id-card-top"><span class="id-card-seal">S</span><span> SINDH MADRESSATUL ISLAM UNIVERSITY<small>STUDENT ID · CAMPUSFIND RETURN CODE</small></span></div><div class="id-card-lines"><i></i><i></i><i></i></div><div class="id-card-code"><small>RETURN CODE</small><strong id="generatedIdCode">CF-••••••</strong></div></div>
         <h3>Register your ID card</h3>
-        <p>Generate a unique return code and keep it with your student ID.</p>
+        <p>Generate a unique return code and add it to your student ID. Anyone with the code can view the contact details you register here.</p>
         <form id="idRegisterForm">
           <label>Student name<input id="idStudentName" maxlength="60" placeholder="Your name" required></label>
           <label>University email<input id="idStudentEmail" type="email" maxlength="100" placeholder="name@smiu.edu.pk" required></label>
           <label>Phone number<input id="idStudentPhone" type="tel" maxlength="25" placeholder="Your contact number" required></label>
+          <p class="privacy-note">Important: your full email and phone number will be visible to anyone who has your recovery code. Use contact details you are comfortable sharing.</p>
           <button class="btn btn-primary" type="submit">Generate my recovery code</button>
           <div class="id-register-result hidden" id="idRegisterResult" aria-live="polite"></div>
         </form>
