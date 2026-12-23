@@ -197,13 +197,13 @@ render();
       ambientAudio=new AudioContextClass();
       const master=ambientAudio.createGain();
       master.gain.setValueAtTime(0,ambientAudio.currentTime);
-      master.gain.linearRampToValueAtTime(.045,ambientAudio.currentTime+.8);
+      master.gain.linearRampToValueAtTime(.18,ambientAudio.currentTime+.8);
       master.gain.setTargetAtTime(0,ambientAudio.currentTime+3.6,0.7);
       master.connect(ambientAudio.destination);
       [130.81,164.81,196].forEach((frequency,index)=>{
         const osc=ambientAudio.createOscillator(),gain=ambientAudio.createGain(),filter=ambientAudio.createBiquadFilter();
         osc.type="sine";osc.frequency.value=frequency;filter.type="lowpass";filter.frequency.value=360;
-        gain.gain.value=[.36,.2,.1][index];osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start();
+        gain.gain.value=[.48,.32,.22][index];osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start();
         osc.stop(ambientAudio.currentTime+5);
       });
       ambientStarted=true;
