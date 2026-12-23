@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=campusfind-3">
 </head>
 <body>
   <header class="topbar">
@@ -17,7 +17,7 @@
     <nav class="nav-links" id="navLinks" aria-label="Main navigation">
       <a class="active" href="#home">Home</a><a href="#browse">Browse items</a><a href="#how">How it works</a>
     </nav>
-    <div class="nav-actions"><button class="btn btn-quiet" id="navReport">＋ Report an item</button><button class="avatar" title="CampusFind demo profile">S</button></div>
+    <div class="nav-actions"><button class="btn btn-quiet" id="navReport">＋ Report an item</button><button class="avatar" title="CampusFind" aria-label="CampusFind">S</button></div>
     <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
   </header>
 
@@ -38,7 +38,9 @@
         <div class="art-shadow"></div>
       </div>
     </section>
-\n    <section class="stats" aria-label="CampusFind statistics">
+
+
+    <section class="stats" aria-label="CampusFind statistics">
       <div class="stat"><span class="stat-icon blue">▤</span><div><strong id="statTotal">0</strong><small>Total reports</small></div></div>
       <div class="stat"><span class="stat-icon orange">⌕</span><div><strong id="statLost">0</strong><small>Still lost</small></div></div>
       <div class="stat"><span class="stat-icon green">⌖</span><div><strong id="statFound">0</strong><small>Found items</small></div></div>
@@ -88,6 +90,6 @@
     </div>
   </div>
   <div class="toast hidden" id="toast" role="status"></div>
-  <script src="app.js"></script>
+  <script src="app.js?v=campusfind-3"></script>
 </body>
 </html>
