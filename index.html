@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=campusfind-6">
+  <link rel="stylesheet" href="style.css?v=campusfind-7">
 </head>
 <body>
   <div class="page-progress" id="pageProgress" aria-hidden="true"></div>
@@ -69,7 +69,7 @@
       <div class="id-finder-copy">
         <div class="eyebrow dark-eyebrow">A CAMPUS ID, A WAY BACK</div>
         <h2>Found an SMIU ID card?</h2>
-        <p>Enter the recovery code printed on the card to see the student's name, full email address and phone number. This lets anyone who finds the card—even outside campus—contact its owner directly.</p>
+        <p>Enter the recovery code printed on the card to see the student's name, university email address. This lets anyone who finds the card—even outside campus—contact its owner directly.</p>
         <form id="idLookupForm" class="id-lookup-form">
           <label for="idLookupCode">ID card recovery code</label>
           <div class="id-lookup-input"><input id="idLookupCode" maxlength="12" placeholder="e.g. CF-7K2P9Q" autocomplete="off" required><button class="btn btn-primary" type="submit">Find owner →</button></div>
@@ -83,8 +83,8 @@
         <form id="idRegisterForm">
           <label>Student name<input id="idStudentName" maxlength="60" placeholder="Your name" required></label>
           <label>University email<input id="idStudentEmail" type="email" maxlength="100" placeholder="name@smiu.edu.pk" required></label>
-          <label>Phone number<input id="idStudentPhone" type="tel" maxlength="25" placeholder="Your contact number" required></label>
-          <p class="privacy-note">Important: your full email and phone number will be visible to anyone who has your recovery code. Use contact details you are comfortable sharing.</p>
+          
+          <p class="privacy-note">Important: your name and university email will be visible to anyone who has your recovery code. Your phone number is not collected.</p>
           <button class="btn btn-primary" type="submit">Generate my recovery code</button>
           <div class="id-register-result hidden" id="idRegisterResult" aria-live="polite"></div>
         </form>
@@ -121,6 +121,6 @@
     </div>
   </div>
   <div class="toast hidden" id="toast" role="status"></div>
-  <script src="app.js?v=campusfind-6"></script>
+  <script src="app.js?v=campusfind-7"></script>
 </body>
 </html>
