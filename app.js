@@ -184,35 +184,44 @@ render();
 
 
 
-/* Entrance animation and automatic soft intro sound */
+/* CampusFind intro sound — warm, audible chime with browser autoplay fallback */
 (function(){
   const intro=$("introScreen");
-  let ambientAudio=null,ambientStarted=false;
-  const startAmbientSound=()=>{
-    if(ambientAudio){if(ambientAudio.state==="suspended")ambientAudio.resume().catch(()=>{});return;}
-    if(ambientStarted)return;
+  let audioContext=null, soundStarted=false;
+  const playIntroSound=()=>{
+    if(soundStarted)return;
     const AudioContextClass=window.AudioContext||window.webkitAudioContext;
     if(!AudioContextClass)return;
     try{
-      ambientAudio=new AudioContextClass();
-      const master=ambientAudio.createGain();
-      master.gain.setValueAtTime(0,ambientAudio.currentTime);
-      master.gain.linearRampToValueAtTime(.18,ambientAudio.currentTime+.8);
-      master.gain.setTargetAtTime(0,ambientAudio.currentTime+3.6,0.7);
-      master.connect(ambientAudio.destination);
-      [130.81,164.81,196].forEach((frequency,index)=>{
-        const osc=ambientAudio.createOscillator(),gain=ambientAudio.createGain(),filter=ambientAudio.createBiquadFilter();
-        osc.type="sine";osc.frequency.value=frequency;filter.type="lowpass";filter.frequency.value=360;
-        gain.gain.value=[.48,.32,.22][index];osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start();
-        osc.stop(ambientAudio.currentTime+5);
+      audioContext=audioContext||new AudioContextClass();
+      if(audioContext.state==="suspended")audioContext.resume().catch(()=>{});
+      const now=audioContext.currentTime;
+      const master=audioContext.createGain();
+      master.gain.setValueAtTime(0,now);
+      master.gain.linearRampToValueAtTime(.32,now+.35);
+      master.gain.setValueAtTime(.32,now+3.7);
+      master.gain.linearRampToValueAtTime(0,now+4.65);
+      master.connect(audioContext.destination);
+      // Higher, harmonically rich notes so the sound is audible on laptop speakers.
+      [261.63,329.63,392.00,523.25].forEach((frequency,index)=>{
+        const osc=audioContext.createOscillator();
+        const toneGain=audioContext.createGain();
+        const filter=audioContext.createBiquadFilter();
+        osc.type=index===3?"sine":"triangle";
+        osc.frequency.setValueAtTime(frequency,now);
+        filter.type="lowpass";filter.frequency.value=1800;
+        toneGain.gain.setValueAtTime([.24,.19,.16,.10][index],now);
+        osc.connect(filter);filter.connect(toneGain);toneGain.connect(master);
+        osc.start(now);osc.stop(now+4.7);
       });
-      ambientStarted=true;
-      ambientAudio.resume().catch(()=>{});
-    }catch(error){}
+      soundStarted=true;
+    }catch(error){/* Audio remains optional if the browser/device blocks Web Audio. */}
   };
-  // Attempt immediately; browsers that block autoplay resume on the visitor's first gesture.
-  startAmbientSound();
-  ["pointerdown","keydown","touchstart"].forEach(type=>document.addEventListener(type,startAmbientSound,{once:true,passive:true}));
+  // Attempt autoplay; if Chrome blocks it, start on the first user gesture.
+  playIntroSound();
+  ["pointerdown","keydown","touchstart"].forEach(type=>{
+    document.addEventListener(type,playIntroSound,{once:true,passive:true});
+  });
   if(intro){
     const dismiss=()=>{intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),600);};
     window.setTimeout(dismiss,4700);
