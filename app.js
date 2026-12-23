@@ -137,10 +137,10 @@ function getIdRegistry(){try{return JSON.parse(localStorage.getItem(ID_REGISTRY_
 function makeRecoveryCode(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let code="CF-";for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];return code;}
 $("idRegisterForm").addEventListener("submit",event=>{
   event.preventDefault();
-  const name=$("idStudentName").value.trim(),email=$("idStudentEmail").value.trim(),phone=$("idStudentPhone").value.trim();
-  if(!name||!email||!phone)return;
+  const name=$("idStudentName").value.trim(),email=$("idStudentEmail").value.trim();
+  if(!name||!email)return;
   const registry=getIdRegistry();let code=makeRecoveryCode();while(registry.some(entry=>entry.code===code))code=makeRecoveryCode();
-  registry.push({code,name,email,phone,createdAt:Date.now()});
+  registry.push({code,name,email,createdAt:Date.now()});
   try{localStorage.setItem(ID_REGISTRY_KEY,JSON.stringify(registry));}
   catch(error){$("idRegisterResult").textContent="Could not save your details in this browser."; $("idRegisterResult").classList.remove("hidden");return;}
   $("generatedIdCode").textContent=code;
@@ -152,7 +152,7 @@ $("idLookupForm").addEventListener("submit",event=>{
   const code=$("idLookupCode").value.trim().toUpperCase(),entry=getIdRegistry().find(item=>item.code===code);
   const result=$("idLookupResult");result.classList.remove("hidden");
   if(!entry){result.textContent="No registered ID card matches that code. Check the code and try again.";return;}
-  result.innerHTML="<strong>Card owner: "+escapeHTML(entry.name)+"</strong><br>Email: <a href=\"mailto:"+escapeHTML(entry.email)+"\">"+escapeHTML(entry.email)+"</a><br>Phone: <a href=\"tel:"+escapeHTML(entry.phone)+"\">"+escapeHTML(entry.phone)+"</a><br><span>Contact the owner directly to arrange a safe return of the card.</span>";
+  result.innerHTML="<strong>Card owner: "+escapeHTML(entry.name)+"</strong><br>University email: <a href=\"mailto:"+escapeHTML(entry.email)+"\">"+escapeHTML(entry.email)+"</a><br><span>Contact the owner directly to arrange a safe return of the card.</span>";
 });
 
 render();
