@@ -1,5 +1,8 @@
-const STORAGE_KEY = "campusfind-reports-v1";
-const starterReports = [
+const STORAGE_KEY = "campusfind-reports-v2";
+const OWNER_KEY = "campusfind-owner-v1";
+const ownerId = localStorage.getItem(OWNER_KEY) || ("owner-"+(window.crypto?.randomUUID?.() || Date.now()+"-"+Math.random().toString(36).slice(2)));
+localStorage.setItem(OWNER_KEY,ownerId);
+const starterReports = [];
   {id:"demo-1",type:"Lost",category:"Electronics",name:"Black wireless earbuds",description:"Small black earbuds in a dark charging case. The case has a tiny scratch on the front.",location:"Central Library",date:"2026-12-22",contact:"",emoji:"🎧",recovered:false,createdAt:Date.now()-1000*60*60*30,seed:true},
   {id:"demo-2",type:"Found",category:"Cards & Wallets",name:"Student ID card",description:"A university ID card was found near the main entrance. Name is not shown here for privacy.",location:"Main entrance",date:"2026-12-23",contact:"Please use the report form to coordinate.",emoji:"💳",recovered:false,createdAt:Date.now()-1000*60*60*12,seed:true},
   {id:"demo-3",type:"Lost",category:"Books & Notes",name:"Calculus notebook",description:"Blue spiral notebook with handwritten calculus notes and a name written inside.",location:"Block 2, classroom area",date:"2026-12-20",contact:"",emoji:"📘",recovered:false,createdAt:Date.now()-1000*60*60*65,seed:true},
@@ -14,9 +17,9 @@ let reports = loadReports();
 function loadReports(){
   try{
     const saved = localStorage.getItem(STORAGE_KEY);
-    if(saved) return JSON.parse(saved);
+    if(saved) return JSON.parse(saved).filter(item=>!item.seed&&!String(item.id).startsWith("demo-"));
   }catch(error){ console.warn("Could not read saved reports:",error); }
-  return starterReports.map(item=>({...item}));
+  return [];
 }
 function saveReports(){
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(reports));}
@@ -58,17 +61,9 @@ function render(){
   renderStats();
 }
 function cardHTML(item){
-  const status = statusOf(item);
-  const badgeClass = status.toLowerCase();
-  const canManage = !item.seed;
-  return `<article class="item-card">
-    <div class="card-top"><span class="status ${badgeClass}">${status.toUpperCase()}</span><span class="category">${escapeHTML(item.category)}</span></div>
-    <div class="item-emoji" aria-hidden="true">${item.emoji||emojiByCategory[item.category]||"📦"}</div>
-    <h3>${escapeHTML(item.name)}</h3>
-    <p class="description">${escapeHTML(item.description)}</p>
-    <div class="card-meta"><span class="meta-line">⌖ ${escapeHTML(item.location)}</span><span class="meta-line">▦ ${formatDate(item.date)}</span>${item.contact?'<span class="meta-line">✉ '+escapeHTML(item.contact)+'</span>':""}</div>
-    <div class="card-footer"><span class="card-date">${item.seed?"DEMO EXAMPLE":"COMMUNITY REPORT"}</span><div class="card-actions">${!item.recovered?'<button class="small-action primary" data-action="recover" data-id="'+escapeHTML(item.id)+'">Mark returned</button>':""}${canManage?'<button class="small-action" data-action="delete" data-id="'+escapeHTML(item.id)+'" aria-label="Delete report">Delete</button>':""}</div></div>
-  </article>`;
+  const status=statusOf(item),canManage=item.ownerId===ownerId;
+  const visual=item.image ? '<img class="item-photo" src="'+item.image+'" alt="Item photo" loading="lazy">' : '<div class="item-emoji" aria-hidden="true">'+(item.emoji||emojiByCategory[item.category]||"📦")+'</div>';
+  return '<article class="item-card"><div class="card-top"><span class="status '+status.toLowerCase()+'">'+status.toUpperCase()+'</span><span class="category">'+escapeHTML(item.category)+'</span></div><div class="item-visual">'+visual+'</div><h3>'+escapeHTML(item.name)+'</h3><p class="description">'+escapeHTML(item.description)+'</p><div class="card-meta"><span class="meta-line">⌖ '+escapeHTML(item.location)+'</span><span class="meta-line">▦ '+formatDate(item.date)+'</span>'+(item.contact?'<span class="meta-line">✉ '+escapeHTML(item.contact)+'</span>':'')+'</div><div class="card-footer"><span class="card-date">'+(canManage?"YOUR REPORT":"COMMUNITY REPORT")+'</span><div class="card-actions">'+(!item.recovered&&canManage?'<button class="small-action primary" data-action="recover" data-id="'+escapeHTML(item.id)+'">Mark recovered</button>':'')+(canManage?'<button class="small-action" data-action="delete" data-id="'+escapeHTML(item.id)+'" aria-label="Delete report">Delete</button>':'')+'</div></div></article>';
 }
 function showToast(message){
   const toast=$("toast");toast.textContent=message;toast.classList.remove("hidden");
@@ -102,98 +97,40 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("reportM
 $("menuToggle").addEventListener("click",()=>document.querySelector(".nav-links").classList.toggle("open"));
 document.querySelectorAll(".nav-links a").forEach(link=>link.addEventListener("click",()=>document.querySelector(".nav-links").classList.remove("open")));
 
-$("reportForm").addEventListener("submit",event=>{
+async function compressImage(file){
+  if(!file)return "";
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Choose a JPG, PNG or WebP picture.");
+  if(file.size>5*1024*1024)throw new Error("Picture must be 5 MB or smaller.");
+  const bitmap=await createImageBitmap(file),scale=Math.min(1,1000/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+  return canvas.toDataURL("image/jpeg",0.7);
+}
+$("itemImage").addEventListener("change",()=>{
+  const file=$("itemImage").files[0];if(!file)return;
+  if(file.size>5*1024*1024){showToast("Picture must be 5 MB or smaller.");$("itemImage").value="";return;}
+  $("imagePreview").src=URL.createObjectURL(file);$("imagePreviewWrap").classList.remove("hidden");
+});
+$("removeImage").addEventListener("click",()=>{$("itemImage").value="";$("imagePreview").removeAttribute("src");$("imagePreviewWrap").classList.add("hidden");});
+$("reportForm").addEventListener("submit",async event=>{
   event.preventDefault();
-  const name=$("itemName").value.trim(),description=$("itemDescription").value.trim(),location=$("itemLocation").value.trim();
-  const date=$("itemDate").value;
-  if(!name||!description||!location||!date){$("formError").textContent="Please complete all required fields."; $("formError").classList.remove("hidden");return;}
-  if(date>new Date().toISOString().slice(0,10)){$("formError").textContent="Please choose today or an earlier date."; $("formError").classList.remove("hidden");return;}
-  const category=$("reportCategory").value;
-  reports.unshift({id:"user-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),type:$("reportType").value,category,name,description,location,date,contact:$("itemContact").value.trim(),emoji:emojiByCategory[category]||"📦",recovered:false,createdAt:Date.now(),seed:false});
-  saveReports();render();closeModal();showToast("Your report has been published on this device.");
+  const name=$("itemName").value.trim(),description=$("itemDescription").value.trim(),location=$("itemLocation").value.trim(),date=$("itemDate").value;
+  if(!name||!description||!location||!date){$("formError").textContent="Please complete all required fields.";$("formError").classList.remove("hidden");return;}
+  if(date>new Date().toISOString().slice(0,10)){$("formError").textContent="Please choose today or an earlier date.";$("formError").classList.remove("hidden");return;}
+  try{
+    const image=await compressImage($("itemImage").files[0]),category=$("reportCategory").value;
+    reports.unshift({id:"user-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),ownerId,type:$("reportType").value,category,name,description,location,date,contact:$("itemContact").value.trim(),image,emoji:emojiByCategory[category]||"📦",recovered:false,createdAt:Date.now(),seed:false});
+    saveReports();render();closeModal();showToast("Your report has been published on this device.");
+  }catch(error){$("formError").textContent=error.message;$("formError").classList.remove("hidden");}
 });
 $("itemGrid").addEventListener("click",event=>{
   const button=event.target.closest("button[data-action]");if(!button)return;
   const item=reports.find(report=>report.id===button.dataset.id);if(!item)return;
-  if(button.dataset.action==="recover"){
-    item.recovered=true;saveReports();render();showToast("Marked as returned. Great news!");
-  }else if(button.dataset.action==="delete"&&!item.seed){
+  if(button.dataset.action==="recover" && item.ownerId===ownerId){
+    item.recovered=true;saveReports();render();showToast("Your report has been marked recovered.");
+  }else if(button.dataset.action==="delete" && item.ownerId===ownerId){
     if(confirm("Delete this report from this browser?")){reports=reports.filter(report=>report.id!==item.id);saveReports();render();showToast("Your report has been deleted.");}
   }
 });
 
-/* CampusFind ID Recovery — fictional, browser-only classroom demo */
-const ID_STORAGE_KEY = "campusfind-demo-id-records-v1";
-const starterIdRecords = [
-  {code:"CF-7K2P-9M",name:"Amina Ahmed",email:"amina.demo@example.com",phone:"0300-0000001"},
-  {code:"CF-4D8Q-2R",name:"Hamza Khan",email:"hamza.demo@example.com",phone:"0300-0000002"}
-];
-function loadIdRecords(){
-  try{const saved=localStorage.getItem(ID_STORAGE_KEY);if(saved)return JSON.parse(saved);}
-  catch(error){console.warn("Could not read demo ID records:",error);}
-  return starterIdRecords.map(record=>({...record}));
-}
-let idRecords=loadIdRecords();
-function saveIdRecords(){
-  try{localStorage.setItem(ID_STORAGE_KEY,JSON.stringify(idRecords));}
-  catch(error){showToast("Could not save the demo ID record in this browser.");}
-}
-function normalizeRecoveryCode(value){return String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
-function generateRecoveryCode(){
-  if(!window.crypto||!window.crypto.getRandomValues) throw new Error("Secure random generator unavailable in this browser.");
-  const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let code="";
-  do{
-    const bytes=new Uint8Array(6);
-    window.crypto.getRandomValues(bytes);
-    code="CF-"+Array.from(bytes,byte=>alphabet[byte%alphabet.length]).slice(0,4).join("")+"-"+Array.from(bytes,byte=>alphabet[byte%alphabet.length]).slice(4,6).join("");
-  }while(idRecords.some(record=>normalizeRecoveryCode(record.code)===normalizeRecoveryCode(code)));
-  return code;
-}
-function showLookupResult(record){
-  const target=$("lookupResult");
-  if(!record) target.innerHTML="<strong>No matching ID found.</strong><br>Check the code and try again. If the code is correct, ask the campus help desk for assistance.";
-  else target.innerHTML='<span class="result-name">'+escapeHTML(record.name)+'</span><strong>Registered student · Demo record</strong><div class="result-contact"><span>✉ Email: <a href="mailto:'+encodeURIComponent(record.email)+'">'+escapeHTML(record.email)+'</a></span><span>☎ Phone: <a href="tel:'+escapeHTML(record.phone.replace(/[^+0-9]/g,""))+'">'+escapeHTML(record.phone)+'</a></span></div>';
-  target.classList.remove("hidden");
-}
-$("lookupForm").addEventListener("submit",event=>{
-  event.preventDefault();
-  const code=normalizeRecoveryCode($("lookupCode").value);
-  showLookupResult(idRecords.find(item=>normalizeRecoveryCode(item.code)===code));
-});
-document.querySelectorAll(".sample-code").forEach(button=>button.addEventListener("click",()=>{
-  $("lookupCode").value=button.dataset.code;
-  $("lookupForm").requestSubmit();
-}));
-$("registerForm").addEventListener("submit",event=>{
-  event.preventDefault();
-  const name=$("studentName").value.trim(),email=$("studentEmail").value.trim(),phone=$("studentPhone").value.trim();
-  if(!name||!email||!phone){showToast("Please complete all student details.");return;}
-  let code;
-  try{code=generateRecoveryCode();}catch(error){showToast(error.message);return;}
-  idRecords.unshift({code,name,email,phone});
-  saveIdRecords();
-  const result=$("generatedCode");
-  result.innerHTML='<strong>Recovery code generated!</strong><span class="code-value">'+escapeHTML(code)+'</span><span>Print this code or scan the QR on the sample ID card.</span><div class="qr-wrap"><div class="qr-code" id="recoveryQr"></div><div class="qr-caption"><b>Scan to look up this ID</b>The QR opens CampusFind with this recovery code filled in.</div></div><br><button type="button" class="copy-code" id="copyRecoveryCode">Copy code</button>';
-  result.classList.remove("hidden");
-  const qrTarget=$("recoveryQr");
-  if(window.QRCode&&qrTarget){
-    const recoveryUrl=new URL(window.location.href);
-    recoveryUrl.searchParams.set("recover",code);
-    new QRCode(qrTarget,{text:recoveryUrl.toString(),width:82,height:82,colorDark:"#102b46",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
-  }
-  $("copyRecoveryCode").addEventListener("click",async()=>{
-    try{await navigator.clipboard.writeText(code);showToast("Recovery code copied.");}
-    catch(error){showToast("Select and copy the code manually.");}
-  });
-  $("registerForm").reset();
-  showToast("Demo student registered successfully.");
-});
-
-const sharedRecoveryCode=new URLSearchParams(window.location.search).get("recover");
-if(sharedRecoveryCode){
-  $("lookupCode").value=sharedRecoveryCode;
-  $("lookupForm").requestSubmit();
-  document.getElementById("id-recovery").scrollIntoView({behavior:"smooth"});
-}
 render();
