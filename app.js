@@ -193,7 +193,7 @@ render();
     const dismiss=()=>{intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),600);};
     if(alreadySeen||reduceMotion){intro.remove();}
     else{
-      const timer=window.setTimeout(dismiss,2500);
+      const timer=window.setTimeout(dismiss,4400);
       skip?.addEventListener("click",()=>{window.clearTimeout(timer);dismiss();});
     }
   }
