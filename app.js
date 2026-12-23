@@ -184,40 +184,80 @@ render();
 
 
 
-/* CampusFind intro sound — soft cinematic humming swell */
+/* CampusFind intro sound — original cinematic logo-reveal sting */
 (function(){
   const intro=$("introScreen");
   let soundStarted=false;
-  function playSoftSwell(){
+  let audioContext=null;
+  function playLogoReveal(){
     if(soundStarted)return;
-    soundStarted=true;
     try{
       const AudioContext=window.AudioContext||window.webkitAudioContext;
       if(!AudioContext)return;
-      const context=new AudioContext();
-      const master=context.createGain();
-      master.gain.setValueAtTime(0.0001,context.currentTime);
-      master.gain.exponentialRampToValueAtTime(0.20,context.currentTime+0.65);
-      master.gain.setValueAtTime(0.20,context.currentTime+1.25);
-      master.gain.exponentialRampToValueAtTime(0.0001,context.currentTime+4.35);
-      master.connect(context.destination);
-      // A warm, rounded two-note hum with a gentle upward glide.
-      [110,164.81,220].forEach((frequency,index)=>{
-        const oscillator=context.createOscillator();
-        const voice=context.createGain();
-        oscillator.type="sine";
-        oscillator.frequency.setValueAtTime(frequency*0.94,context.currentTime);
-        oscillator.frequency.exponentialRampToValueAtTime(frequency*1.035,context.currentTime+1.8);
-        voice.gain.value=index===0?0.58:(index===1?0.22:0.08);
-        oscillator.connect(voice);voice.connect(master);
-        oscillator.start(context.currentTime);
-        oscillator.stop(context.currentTime+4.5);
+      audioContext=audioContext||new AudioContext();
+      if(audioContext.state!=="running"){
+        audioContext.resume().then(()=>playLogoReveal()).catch(()=>{});
+        return;
+      }
+      soundStarted=true;
+      const ctx=audioContext,now=ctx.currentTime;
+      const master=ctx.createGain();
+      master.gain.setValueAtTime(0.0001,now);
+      master.gain.exponentialRampToValueAtTime(0.62,now+0.16);
+      master.gain.setValueAtTime(0.48,now+0.55);
+      master.gain.exponentialRampToValueAtTime(0.0001,now+3.35);
+      master.connect(ctx.destination);
+
+      // Deep, warm cinematic impact.
+      const bass=ctx.createOscillator(),bassGain=ctx.createGain();
+      bass.type="sine";
+      bass.frequency.setValueAtTime(92,now);
+      bass.frequency.exponentialRampToValueAtTime(43,now+0.72);
+      bassGain.gain.setValueAtTime(0.9,now);
+      bassGain.gain.exponentialRampToValueAtTime(0.001,now+1.25);
+      bass.connect(bassGain);bassGain.connect(master);
+      bass.start(now);bass.stop(now+1.3);
+
+      // Rich rising brass-like chord gives the reveal its memorable lift.
+      [146.83,220,293.66,369.99].forEach((frequency,index)=>{
+        const osc=ctx.createOscillator(),voice=ctx.createGain(),filter=ctx.createBiquadFilter();
+        osc.type=index===0?"triangle":"sawtooth";
+        osc.frequency.setValueAtTime(frequency*0.72,now+0.08);
+        osc.frequency.exponentialRampToValueAtTime(frequency,now+1.05);
+        filter.type="lowpass";
+        filter.frequency.setValueAtTime(420,now);
+        filter.frequency.exponentialRampToValueAtTime(2200,now+1.15);
+        voice.gain.setValueAtTime(0.0001,now);
+        voice.gain.exponentialRampToValueAtTime([0.22,0.10,0.065,0.035][index],now+0.38);
+        voice.gain.setValueAtTime([0.22,0.10,0.065,0.035][index],now+0.72);
+        voice.gain.exponentialRampToValueAtTime(0.0001,now+2.8);
+        osc.connect(filter);filter.connect(voice);voice.connect(master);
+        osc.start(now+0.04);osc.stop(now+2.9);
       });
-      window.setTimeout(()=>context.close().catch(()=>{}),5000);
+
+      // Airy rising sweep and a soft sparkling tail.
+      const length=Math.floor(ctx.sampleRate*1.65);
+      const buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+      for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+      const noise=ctx.createBufferSource(),sweep=ctx.createBiquadFilter(),sweepGain=ctx.createGain();
+      noise.buffer=buffer;sweep.type="bandpass";
+      sweep.frequency.setValueAtTime(380,now);
+      sweep.frequency.exponentialRampToValueAtTime(5200,now+1.45);
+      sweep.Q.value=0.7;
+      sweepGain.gain.setValueAtTime(0.0001,now);
+      sweepGain.gain.exponentialRampToValueAtTime(0.22,now+0.85);
+      sweepGain.gain.exponentialRampToValueAtTime(0.0001,now+1.7);
+      noise.connect(sweep);sweep.connect(sweepGain);sweepGain.connect(master);
+      noise.start(now);noise.stop(now+1.7);
+
+      window.setTimeout(()=>ctx.close().catch(()=>{}),3900);
     }catch(error){console.warn("Intro sound unavailable:",error);}
   }
-  // Attempt autoplay; browsers may require the visitor's first interaction.
-  playSoftSwell();
+  // Try immediately; retry silently on the first normal page interaction if autoplay is blocked.
+  playLogoReveal();
+  const retrySound=()=>{playLogoReveal();if(soundStarted){window.removeEventListener("pointerdown",retrySound);window.removeEventListener("keydown",retrySound);}};
+  window.addEventListener("pointerdown",retrySound,{once:false});
+  window.addEventListener("keydown",retrySound,{once:false});
   if(intro){
     const dismiss=()=>{intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),600);};
     window.setTimeout(dismiss,4700);
