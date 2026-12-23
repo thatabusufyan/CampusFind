@@ -185,7 +185,26 @@ render();
 
 /* Entrance animation, scroll reveals and navigation polish */
 (function(){
-  const intro=$("introScreen"),skip=$("skipIntro");
+  const intro=$("introScreen"),skip=$("skipIntro"),soundToggle=$("soundToggle");
+  let ambientAudio=null,ambientNodes=[];
+  const startAmbientSound=()=>{
+    if(ambientAudio)return;
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass){if(soundToggle)soundToggle.textContent="Sound unavailable";return;}
+    try{
+      ambientAudio=new AudioContextClass();
+      const master=ambientAudio.createGain();master.gain.setValueAtTime(0,ambientAudio.currentTime);master.gain.linearRampToValueAtTime(.055,ambientAudio.currentTime+1.8);master.connect(ambientAudio.destination);
+      [110,164.81,220].forEach((frequency,index)=>{
+        const osc=ambientAudio.createOscillator(),gain=ambientAudio.createGain(),filter=ambientAudio.createBiquadFilter();
+        osc.type="sine";osc.frequency.value=frequency;filter.type="lowpass";filter.frequency.value=420;
+        gain.gain.value=[.42,.23,.12][index];osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start();ambientNodes.push(osc);
+      });
+      ambientNodes.push(master);soundToggle.textContent="♫ Sound on";
+      ambientAudio.resume().catch(()=>{});
+    }catch(error){if(soundToggle)soundToggle.textContent="Sound unavailable";}
+  };
+  soundToggle?.addEventListener("click",startAmbientSound);
+
   if(intro){
     let alreadySeen=false;
     try{alreadySeen=sessionStorage.getItem("campusfind-intro-seen")==="1";sessionStorage.setItem("campusfind-intro-seen","1");}catch(error){}
@@ -193,7 +212,7 @@ render();
     const dismiss=()=>{intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),600);};
     if(alreadySeen||reduceMotion){intro.remove();}
     else{
-      const timer=window.setTimeout(dismiss,4400);
+      const timer=window.setTimeout(dismiss,4700);
       skip?.addEventListener("click",()=>{window.clearTimeout(timer);dismiss();});
     }
   }
