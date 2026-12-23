@@ -1,13 +1,13 @@
 # CampusFind — University Lost & Found Portal
 
-A responsive front-end prototype for a university lost-and-found board.
+A polished, responsive front-end prototype for a university lost-and-found board.
 
 ## Features
 - Create Lost and Found reports
 - Optional item picture upload (JPG, PNG or WebP; compressed in the browser)
 - Search, filter, and sort reports
 - Only the browser profile that created a report can mark it recovered or delete it
-- Dashboard statistics and responsive layout
+- Dashboard statistics, refreshed visual design, and responsive layout
 - No pre-filled sample reports or ID recovery demo
 
 ## Run locally
