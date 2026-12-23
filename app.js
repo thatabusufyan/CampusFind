@@ -135,8 +135,6 @@ $("itemGrid").addEventListener("click",event=>{
 /* ID card recovery-code registry (local prototype only) */
 function getIdRegistry(){try{return JSON.parse(localStorage.getItem(ID_REGISTRY_KEY)||"[]");}catch{return [];}}
 function makeRecoveryCode(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let code="CF-";for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];return code;}
-function maskEmail(email){const parts=email.split("@");if(parts.length!==2)return "Email on file";const name=parts[0];return (name.slice(0,1)||"•")+"•••@"+parts[1];}
-function maskPhone(phone){const digits=phone.replace(/\D/g,"");return digits.length>=4?"••••••"+digits.slice(-4):"Phone on file";}
 $("idRegisterForm").addEventListener("submit",event=>{
   event.preventDefault();
   const name=$("idStudentName").value.trim(),email=$("idStudentEmail").value.trim(),phone=$("idStudentPhone").value.trim();
@@ -154,7 +152,7 @@ $("idLookupForm").addEventListener("submit",event=>{
   const code=$("idLookupCode").value.trim().toUpperCase(),entry=getIdRegistry().find(item=>item.code===code);
   const result=$("idLookupResult");result.classList.remove("hidden");
   if(!entry){result.textContent="No registered ID card matches that code. Check the code and try again.";return;}
-  result.innerHTML="<strong>Card owner: "+escapeHTML(entry.name)+"</strong><br>Masked email: "+escapeHTML(maskEmail(entry.email))+"<br>Masked phone: "+escapeHTML(maskPhone(entry.phone))+"<br><span>Contact details are partially hidden for privacy. Please hand the card to the university office.</span>";
+  result.innerHTML="<strong>Card owner: "+escapeHTML(entry.name)+"</strong><br>Email: <a href=\"mailto:"+escapeHTML(entry.email)+"\">"+escapeHTML(entry.email)+"</a><br>Phone: <a href=\"tel:"+escapeHTML(entry.phone)+"\">"+escapeHTML(entry.phone)+"</a><br><span>Contact the owner directly to arrange a safe return of the card.</span>";
 });
 
 render();
