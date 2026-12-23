@@ -174,8 +174,14 @@ $("registerForm").addEventListener("submit",event=>{
   idRecords.unshift({code,name,email,phone});
   saveIdRecords();
   const result=$("generatedCode");
-  result.innerHTML='<strong>Recovery code generated!</strong><span class="code-value">'+escapeHTML(code)+'</span><span>Demo ID record saved in this browser. Copy this code as the one to print on the sample ID card.</span><br><button type="button" class="copy-code" id="copyRecoveryCode">Copy code</button>';
+  result.innerHTML='<strong>Recovery code generated!</strong><span class="code-value">'+escapeHTML(code)+'</span><span>Print this code or scan the QR on the sample ID card.</span><div class="qr-wrap"><div class="qr-code" id="recoveryQr"></div><div class="qr-caption"><b>Scan to look up this ID</b>The QR opens CampusFind with this recovery code filled in.</div></div><br><button type="button" class="copy-code" id="copyRecoveryCode">Copy code</button>';
   result.classList.remove("hidden");
+  const qrTarget=$("recoveryQr");
+  if(window.QRCode&&qrTarget){
+    const recoveryUrl=new URL(window.location.href);
+    recoveryUrl.searchParams.set("recover",code);
+    new QRCode(qrTarget,{text:recoveryUrl.toString(),width:82,height:82,colorDark:"#102b46",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+  }
   $("copyRecoveryCode").addEventListener("click",async()=>{
     try{await navigator.clipboard.writeText(code);showToast("Recovery code copied.");}
     catch(error){showToast("Select and copy the code manually.");}
@@ -184,4 +190,10 @@ $("registerForm").addEventListener("submit",event=>{
   showToast("Demo student registered successfully.");
 });
 
+const sharedRecoveryCode=new URLSearchParams(window.location.search).get("recover");
+if(sharedRecoveryCode){
+  $("lookupCode").value=sharedRecoveryCode;
+  $("lookupForm").requestSubmit();
+  document.getElementById("id-recovery").scrollIntoView({behavior:"smooth"});
+}
 render();
