@@ -232,11 +232,8 @@ render();
       resume.then(()=>{starting=false;scheduleBirdsong();}).catch(()=>{starting=false;});
     }catch(error){starting=false;}
   };
-  // Attempt autoplay; retry on the first user gesture if the browser blocks it.
+  // Try to play birdsong automatically when the intro loads. Browsers may block autoplay.
   startSound();
-  ["pointerdown","keydown","touchstart"].forEach(type=>{
-    document.addEventListener(type,startSound,{passive:true});
-  });
   if(intro){
     const dismiss=()=>{intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),600);};
     window.setTimeout(dismiss,4700);
