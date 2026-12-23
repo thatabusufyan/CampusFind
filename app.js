@@ -99,7 +99,7 @@ $("closeModal").addEventListener("click",closeModal);
 $("cancelModal").addEventListener("click",closeModal);
 $("reportModal").addEventListener("click",event=>{if(event.target===$("reportModal"))closeModal();});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("reportModal").classList.contains("hidden"))closeModal();});
-$("menuToggle").addEventListener("click",()=>$("nav-links")?.classList.toggle("open"));
+$("menuToggle").addEventListener("click",()=>document.querySelector(".nav-links").classList.toggle("open"));
 document.querySelectorAll(".nav-links a").forEach(link=>link.addEventListener("click",()=>document.querySelector(".nav-links").classList.remove("open")));
 
 $("reportForm").addEventListener("submit",event=>{
