@@ -3,13 +3,6 @@ const OWNER_KEY = "campusfind-owner-v1";
 const ownerId = localStorage.getItem(OWNER_KEY) || ("owner-"+(window.crypto?.randomUUID?.() || Date.now()+"-"+Math.random().toString(36).slice(2)));
 localStorage.setItem(OWNER_KEY,ownerId);
 const starterReports = [];
-  {id:"demo-1",type:"Lost",category:"Electronics",name:"Black wireless earbuds",description:"Small black earbuds in a dark charging case. The case has a tiny scratch on the front.",location:"Central Library",date:"2026-12-22",contact:"",emoji:"🎧",recovered:false,createdAt:Date.now()-1000*60*60*30,seed:true},
-  {id:"demo-2",type:"Found",category:"Cards & Wallets",name:"Student ID card",description:"A university ID card was found near the main entrance. Name is not shown here for privacy.",location:"Main entrance",date:"2026-12-23",contact:"Please use the report form to coordinate.",emoji:"💳",recovered:false,createdAt:Date.now()-1000*60*60*12,seed:true},
-  {id:"demo-3",type:"Lost",category:"Books & Notes",name:"Calculus notebook",description:"Blue spiral notebook with handwritten calculus notes and a name written inside.",location:"Block 2, classroom area",date:"2026-12-20",contact:"",emoji:"📘",recovered:false,createdAt:Date.now()-1000*60*60*65,seed:true},
-  {id:"demo-4",type:"Found",category:"Keys",name:"Single silver key",description:"One silver key attached to a small plain metal ring.",location:"Cafeteria seating area",date:"2026-12-21",contact:"",emoji:"🔑",recovered:false,createdAt:Date.now()-1000*60*60*48,seed:true},
-  {id:"demo-5",type:"Lost",category:"Accessories",name:"Navy blue water bottle",description:"A reusable navy bottle with a flip-top lid. Might have been left after class.",location:"Computer lab",date:"2026-12-19",contact:"",emoji:"🧴",recovered:false,createdAt:Date.now()-1000*60*60*90,seed:true},
-  {id:"demo-6",type:"Found",category:"Accessories",name:"Grey pencil pouch",description:"Grey fabric pencil pouch with a zip. A few pens are inside.",location:"Outside the lecture hall",date:"2026-12-18",contact:"",emoji:"✏️",recovered:false,createdAt:Date.now()-1000*60*60*130,seed:true}
-];
 const emojiByCategory = {"Electronics":"🎧","Accessories":"🎒","Books & Notes":"📚","Cards & Wallets":"💳","Keys":"🔑","Other":"📦"};
 const $ = id => document.getElementById(id);
 let reports = loadReports();
