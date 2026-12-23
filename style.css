@@ -55,3 +55,36 @@ footer{border-top-color:#e8edf5}
 .toast{border-radius:12px}
 @media(max-width:800px){.hero{padding:46px 6%;border-radius:20px}.stats{margin-bottom:62px}.how-section{border-radius:20px}}
 @media(max-width:520px){.hero{padding:35px 6%;border-radius:18px}.hero h1{font-size:43px}.stats{border-radius:15px;padding:17px 14px}.section-heading h2{font-size:25px}.item-card{border-radius:15px}.item-visual{height:175px}.how-section{border-radius:18px}.modal{border-radius:17px}}
+
+
+/* ID card recovery finder */
+.id-finder-section{display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:center;margin:0 0 82px;padding:48px 52px;border:1px solid #e5ecf6;border-radius:24px;background:radial-gradient(circle at 8% 5%,#e9f0ff 0,transparent 40%),linear-gradient(135deg,#f8faff,#f0f5ff)}
+.id-finder-copy h2{font:800 34px Manrope;color:var(--navy);letter-spacing:-1.3px;margin:12px 0}
+.id-finder-copy>p{font-size:13px;line-height:1.8;color:#718096;max-width:460px}
+.id-lookup-form{margin-top:27px;max-width:500px}
+.id-lookup-form>label,.id-register-card label{display:grid;gap:7px;font-size:11px;font-weight:700;color:#53657a;margin-bottom:9px}
+.id-lookup-input{display:flex;gap:9px}
+.id-lookup-input input,.id-register-card input{min-width:0;width:100%;height:47px;border:1px solid #dfe7f1;border-radius:10px;padding:0 13px;background:white;outline:0;font-size:12px}
+.id-lookup-input input:focus,.id-register-card input:focus{border-color:#8ba9ed;box-shadow:0 0 0 3px #3768e812}
+.id-lookup-result,.id-register-result{margin-top:13px;padding:13px 14px;border:1px solid #dce8f6;border-radius:11px;background:#fff;color:#52657c;font-size:11px;line-height:1.7}
+.id-lookup-result strong,.id-register-result strong{color:#18385e}
+.id-register-card{background:white;border:1px solid #e3eaf4;border-radius:18px;padding:23px;box-shadow:0 15px 35px #1736570c}
+.id-card-preview{height:150px;border-radius:13px;padding:16px;color:#fff;background:linear-gradient(120deg,#102b46,#285b9c);position:relative;overflow:hidden;margin-bottom:20px}
+.id-card-preview:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #ffffff2c;border-radius:50%;right:-32px;top:-55px;box-shadow:0 0 0 18px #ffffff09,0 0 0 38px #ffffff07}
+.id-card-top{display:flex;gap:10px;align-items:center;font-size:9px;font-weight:800;letter-spacing:.4px;position:relative;z-index:1}
+.id-card-seal{width:30px;height:30px;border:1px solid #ffffff88;border-radius:50%;display:grid;place-items:center;font:700 17px Manrope}
+.id-card-top small{display:block;font-size:7px;letter-spacing:1px;color:#c5d8f3;margin-top:4px}
+.id-card-lines{display:grid;gap:6px;margin-top:17px;width:48%}
+.id-card-lines i{height:4px;border-radius:4px;background:#ffffff55}
+.id-card-lines i:nth-child(2){width:75%}.id-card-lines i:nth-child(3){width:55%}
+.id-card-code{position:absolute;right:16px;bottom:14px;text-align:right;z-index:1}
+.id-card-code small{display:block;font-size:7px;letter-spacing:1.2px;color:#c5d8f3}
+.id-card-code strong{font:800 17px Manrope;letter-spacing:1px}
+.id-register-card h3{font:800 18px Manrope;color:var(--navy);margin:0 0 5px}
+.id-register-card>p{font-size:11px;color:#8491a0;margin:0 0 16px}
+.id-register-card form{display:grid;gap:9px}
+.id-register-card label{margin:0}
+.id-register-card input{height:42px}
+.id-register-card .btn{margin-top:4px}
+@media(max-width:800px){.id-finder-section{grid-template-columns:1fr;gap:28px;padding:34px}.id-finder-copy h2{font-size:29px}}
+@media(max-width:520px){.id-finder-section{padding:25px 19px;border-radius:18px;margin-bottom:60px}.id-lookup-input{flex-direction:column}.id-lookup-input .btn{width:100%}.id-register-card{padding:17px}}
