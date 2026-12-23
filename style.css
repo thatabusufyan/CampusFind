@@ -210,3 +210,41 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @keyframes shardSix{0%{opacity:0;transform:translate(0,0)}25%{opacity:.95}100%{opacity:0;transform:translate(20px,140px) rotate(-20deg)}}
 @media(max-width:600px){.monitor-frame{width:88vw}.intro-bottom{width:88vw;bottom:8%}.intro-caption{top:19%;font-size:8px;letter-spacing:2px}.monitor-screen{border-width:5px;border-bottom-width:8px}}
 @media(prefers-reduced-motion:reduce){.intro-screen{display:none!important}}
+
+
+/* Logo-only cinematic opening: no device frame, just the mark */
+.intro-screen{background:radial-gradient(ellipse at 50% 48%,#554052 0,#302638 48%,#171521 100%);overflow:hidden;perspective:900px}
+.logo-cinema{width:100%;height:100%;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden}
+.logo-aura{position:absolute;width:min(70vw,680px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#e98a6c36 0,transparent 68%);filter:blur(12px);animation:auraPulse 4.7s ease both}
+.logo-emblem{width:clamp(150px,23vw,250px);aspect-ratio:1;position:relative;border-radius:50%;background:#fff;padding:clamp(13px,2vw,22px);display:grid;place-items:center;box-shadow:0 0 0 1px #ffffff55,0 18px 65px #0007,0 0 85px #f3bd9a35;transform-style:preserve-3d;animation:logoDive 4.7s cubic-bezier(.58,0,.86,.35) both}
+.cinema-logo{width:100%;height:100%;object-fit:contain;display:block;animation:logoFade .9s ease both}
+.logo-fragments{position:absolute;inset:0;border-radius:50%;overflow:visible;pointer-events:none}
+.logo-fragments i{position:absolute;inset:0;background-image:url("https://crystalpng.com/wp-content/uploads/2025/10/smiu-logo-600x600.png");background-size:cover;background-position:center;border-radius:50%;opacity:0;filter:drop-shadow(0 8px 10px #0004)}
+.logo-fragments i:nth-child(1){clip-path:polygon(0 0,52% 0,44% 48%,0 43%);animation:fragmentA .85s ease 3.28s both}
+.logo-fragments i:nth-child(2){clip-path:polygon(52% 0,100% 0,100% 48%,44% 48%);animation:fragmentB .85s ease 3.28s both}
+.logo-fragments i:nth-child(3){clip-path:polygon(0 43%,44% 48%,48% 100%,0 100%);animation:fragmentC .85s ease 3.28s both}
+.logo-fragments i:nth-child(4){clip-path:polygon(44% 48%,100% 48%,100% 100%,48% 100%);animation:fragmentD .85s ease 3.28s both}
+.logo-fragments i:nth-child(5){clip-path:polygon(42% 0,60% 0,53% 48%,44% 48%);animation:fragmentE .85s ease 3.28s both}
+.logo-fragments i:nth-child(6){clip-path:polygon(44% 48%,55% 48%,62% 100%,48% 100%);animation:fragmentF .85s ease 3.28s both}
+.logo-fragments i:nth-child(7){clip-path:polygon(0 42%,44% 48%,30% 62%,0 61%);animation:fragmentG .85s ease 3.28s both}
+.logo-fragments i:nth-child(8){clip-path:polygon(55% 48%,100% 43%,100% 62%,62% 61%);animation:fragmentH .85s ease 3.28s both}
+.cinema-wordmark{position:absolute;top:calc(50% + clamp(105px,14vw,145px));font:800 clamp(24px,3.2vw,35px) Manrope;letter-spacing:-1.5px;color:#fff;opacity:0;animation:wordmarkReveal .8s ease .5s both}
+.cinema-wordmark span{color:#ff9c7e}
+.cinema-tagline{position:absolute;top:calc(50% + clamp(143px,18vw,185px));font:700 9px "DM Sans";letter-spacing:3px;color:#d9c5d0;opacity:0;animation:wordmarkReveal .7s ease .7s both}
+.intro-controls{position:absolute;bottom:8%;display:flex;gap:10px;opacity:0;animation:wordmarkReveal .5s ease 1s both}
+.intro-skip{border:1px solid #ffffff42;background:#ffffff0d;color:#fff;border-radius:30px;padding:9px 15px;font-size:10px;cursor:pointer}
+.intro-skip:hover{background:#ffffff20}
+@keyframes logoFade{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes auraPulse{0%,100%{opacity:.3;transform:scale(.75)}55%{opacity:.9;transform:scale(1.12)}}
+@keyframes logoDive{0%{opacity:0;transform:translateZ(-600px) scale(.22)}13%{opacity:1;transform:translateZ(0) scale(1)}58%{opacity:1;transform:translateZ(0) scale(1)}78%{opacity:1;transform:translateZ(650px) scale(3.2)}100%{opacity:0;transform:translateZ(1250px) scale(5.8)}}
+@keyframes wordmarkReveal{to{opacity:1}}
+@keyframes fragmentA{20%{opacity:1}100%{opacity:0;transform:translate(-130px,-115px) rotate(-25deg) scale(.8)}}
+@keyframes fragmentB{20%{opacity:1}100%{opacity:0;transform:translate(140px,-110px) rotate(25deg) scale(.8)}}
+@keyframes fragmentC{20%{opacity:1}100%{opacity:0;transform:translate(-135px,130px) rotate(20deg) scale(.8)}}
+@keyframes fragmentD{20%{opacity:1}100%{opacity:0;transform:translate(145px,130px) rotate(-20deg) scale(.8)}}
+@keyframes fragmentE{20%{opacity:1}100%{opacity:0;transform:translate(28px,-160px) rotate(35deg) scale(.8)}}
+@keyframes fragmentF{20%{opacity:1}100%{opacity:0;transform:translate(40px,165px) rotate(-30deg) scale(.8)}}
+@keyframes fragmentG{20%{opacity:1}100%{opacity:0;transform:translate(-170px,5px) rotate(-40deg) scale(.8)}}
+@keyframes fragmentH{20%{opacity:1}100%{opacity:0;transform:translate(170px,5px) rotate(40deg) scale(.8)}}
+@media(max-width:600px){.logo-emblem{width:190px}.cinema-wordmark{top:calc(50% + 120px)}.cinema-tagline{top:calc(50% + 157px)}}
+@media(prefers-reduced-motion:reduce){.intro-screen{display:none!important}}
