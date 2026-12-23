@@ -121,4 +121,67 @@ $("itemGrid").addEventListener("click",event=>{
     if(confirm("Delete this report from this browser?")){reports=reports.filter(report=>report.id!==item.id);saveReports();render();showToast("Your report has been deleted.");}
   }
 });
+
+/* CampusFind ID Recovery — fictional, browser-only classroom demo */
+const ID_STORAGE_KEY = "campusfind-demo-id-records-v1";
+const starterIdRecords = [
+  {code:"CF-7K2P-9M",name:"Amina Ahmed",email:"amina.demo@example.com",phone:"0300-0000001"},
+  {code:"CF-4D8Q-2R",name:"Hamza Khan",email:"hamza.demo@example.com",phone:"0300-0000002"}
+];
+function loadIdRecords(){
+  try{const saved=localStorage.getItem(ID_STORAGE_KEY);if(saved)return JSON.parse(saved);}
+  catch(error){console.warn("Could not read demo ID records:",error);}
+  return starterIdRecords.map(record=>({...record}));
+}
+let idRecords=loadIdRecords();
+function saveIdRecords(){
+  try{localStorage.setItem(ID_STORAGE_KEY,JSON.stringify(idRecords));}
+  catch(error){showToast("Could not save the demo ID record in this browser.");}
+}
+function normalizeRecoveryCode(value){return String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
+function generateRecoveryCode(){
+  if(!window.crypto||!window.crypto.getRandomValues) throw new Error("Secure random generator unavailable in this browser.");
+  const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code="";
+  do{
+    const bytes=new Uint8Array(6);
+    window.crypto.getRandomValues(bytes);
+    code="CF-"+Array.from(bytes,byte=>alphabet[byte%alphabet.length]).slice(0,4).join("")+"-"+Array.from(bytes,byte=>alphabet[byte%alphabet.length]).slice(4,6).join("");
+  }while(idRecords.some(record=>normalizeRecoveryCode(record.code)===normalizeRecoveryCode(code)));
+  return code;
+}
+function showLookupResult(record){
+  const target=$("lookupResult");
+  if(!record) target.innerHTML="<strong>No matching ID found.</strong><br>Check the code and try again. If the code is correct, ask the campus help desk for assistance.";
+  else target.innerHTML='<span class="result-name">'+escapeHTML(record.name)+'</span><strong>Registered student · Demo record</strong><div class="result-contact"><span>✉ Email: <a href="mailto:'+encodeURIComponent(record.email)+'">'+escapeHTML(record.email)+'</a></span><span>☎ Phone: <a href="tel:'+escapeHTML(record.phone.replace(/[^+0-9]/g,""))+'">'+escapeHTML(record.phone)+'</a></span></div>';
+  target.classList.remove("hidden");
+}
+$("lookupForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  const code=normalizeRecoveryCode($("lookupCode").value);
+  showLookupResult(idRecords.find(item=>normalizeRecoveryCode(item.code)===code));
+});
+document.querySelectorAll(".sample-code").forEach(button=>button.addEventListener("click",()=>{
+  $("lookupCode").value=button.dataset.code;
+  $("lookupForm").requestSubmit();
+}));
+$("registerForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  const name=$("studentName").value.trim(),email=$("studentEmail").value.trim(),phone=$("studentPhone").value.trim();
+  if(!name||!email||!phone){showToast("Please complete all student details.");return;}
+  let code;
+  try{code=generateRecoveryCode();}catch(error){showToast(error.message);return;}
+  idRecords.unshift({code,name,email,phone});
+  saveIdRecords();
+  const result=$("generatedCode");
+  result.innerHTML='<strong>Recovery code generated!</strong><span class="code-value">'+escapeHTML(code)+'</span><span>Demo ID record saved in this browser. Copy this code as the one to print on the sample ID card.</span><br><button type="button" class="copy-code" id="copyRecoveryCode">Copy code</button>';
+  result.classList.remove("hidden");
+  $("copyRecoveryCode").addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText(code);showToast("Recovery code copied.");}
+    catch(error){showToast("Select and copy the code manually.");}
+  });
+  $("registerForm").reset();
+  showToast("Demo student registered successfully.");
+});
+
 render();
