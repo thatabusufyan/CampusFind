@@ -15,7 +15,7 @@
   <header class="topbar">
     <a class="brand" href="#" aria-label="CampusFind home"><span class="brand-mark">C</span><span>Campus<span class="brand-light">Find</span><small>SMIU COMMUNITY</small></span></a>
     <nav class="nav-links" id="navLinks" aria-label="Main navigation">
-      <a class="active" href="#home">Home</a><a href="#browse">Browse items</a><a href="#how">How it works</a>
+      <a class="active" href="#home">Home</a><a href="#browse">Browse items</a><a href="#id-recovery">ID recovery</a><a href="#how">How it works</a>
     </nav>
     <div class="nav-actions"><button class="btn btn-quiet" id="navReport">＋ Report an item</button><button class="avatar" title="CampusFind demo profile">S</button></div>
     <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
@@ -39,7 +39,29 @@
       </div>
     </section>
 
-    <section class="stats" aria-label="CampusFind statistics">
+
+    <section class="recovery-section" id="id-recovery">
+      <div class="recovery-heading"><div class="eyebrow dark-eyebrow">CAMPUSFIND ID RECOVERY</div><h2>Lost student ID?<br><span>Find its way home.</span></h2><p>Every registered demo ID gets a unique recovery code. Enter the code printed on the card to find its registered contact details.</p></div>
+      <div class="recovery-columns">
+        <div class="recovery-panel lookup-panel">
+          <div class="panel-icon">⌕</div><h3>Find an ID card</h3><p>Enter the recovery code printed on the back of the student ID.</p>
+          <form id="lookupForm" class="recovery-form"><label>Recovery code<input id="lookupCode" placeholder="e.g. CF-7K2P-9M" maxlength="12" autocomplete="off" required></label><button class="btn btn-primary" type="submit">Find student <span>→</span></button></form>
+          <div id="lookupResult" class="lookup-result hidden" aria-live="polite"></div>
+          <div class="sample-codes"><span>Try demo codes:</span><button type="button" class="sample-code" data-code="CF-7K2P-9M">CF-7K2P-9M</button><button type="button" class="sample-code" data-code="CF-4D8Q-2R">CF-4D8Q-2R</button></div>
+        </div>
+        <div class="recovery-panel register-panel">
+          <div class="panel-icon">＋</div><h3>Register a demo ID</h3><p>Simulate the university process by adding a sample student and generating a unique code.</p>
+          <form id="registerForm" class="recovery-form">
+            <label>Student name<input id="studentName" maxlength="60" placeholder="e.g. Amina Ahmed" required></label>
+            <div class="form-row"><label>Email address<input id="studentEmail" type="email" maxlength="90" placeholder="student@example.com" required></label><label>Phone number<input id="studentPhone" type="tel" maxlength="25" placeholder="0300 0000000" required></label></div>
+            <button class="btn btn-primary" type="submit">Generate recovery code <span>✦</span></button>
+          </form>
+          <div id="generatedCode" class="generated-code hidden" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="recovery-warning"><b>Demo privacy notice:</b> Use fictional student details only. This prototype stores records in this browser and displays the entered contact details after a matching code. It is not connected to SMIU or a secure university database.</p>
+    </section>
+\n    <section class="stats" aria-label="CampusFind statistics">
       <div class="stat"><span class="stat-icon blue">▤</span><div><strong id="statTotal">0</strong><small>Total reports</small></div></div>
       <div class="stat"><span class="stat-icon orange">⌕</span><div><strong id="statLost">0</strong><small>Still lost</small></div></div>
       <div class="stat"><span class="stat-icon green">⌖</span><div><strong id="statFound">0</strong><small>Found items</small></div></div>
