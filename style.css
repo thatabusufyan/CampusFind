@@ -88,3 +88,40 @@ footer{border-top-color:#e8edf5}
 .id-register-card .btn{margin-top:4px}
 @media(max-width:800px){.id-finder-section{grid-template-columns:1fr;gap:28px;padding:34px}.id-finder-copy h2{font-size:29px}}
 @media(max-width:520px){.id-finder-section{padding:25px 19px;border-radius:18px;margin-bottom:60px}.id-lookup-input{flex-direction:column}.id-lookup-input .btn{width:100%}.id-register-card{padding:17px}}
+
+
+/* CampusFind motion + usability polish */
+:root{scroll-padding-top:90px}
+body{overflow-x:hidden}
+.page-progress{position:fixed;z-index:100;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,#4778f2,#6fc6ed);box-shadow:0 0 10px #4778f277;pointer-events:none}
+.intro-screen{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 42%,#244a78 0,#142f4e 42%,#0d2036 100%);display:grid;place-items:center;color:#fff;transition:opacity .55s ease,visibility .55s ease}
+.intro-screen.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.intro-content{display:flex;align-items:center;flex-direction:column;text-align:center;animation:introRise .8s cubic-bezier(.2,.75,.25,1) both}
+.intro-mark{width:66px;height:66px;display:grid;place-items:center;border-radius:21px;background:linear-gradient(145deg,#6e98ff,#3768e8);font:800 37px Manrope;box-shadow:0 14px 40px #0004,0 0 0 10px #ffffff0b;animation:markPop .75s cubic-bezier(.2,1.4,.4,1) both}
+.intro-wordmark{font:800 31px Manrope;letter-spacing:-1.4px;margin-top:18px}
+.intro-wordmark span{color:#9bb9ff;font-weight:600}
+.intro-content p{font-size:12px;color:#c2d0e3;margin:8px 0 23px;letter-spacing:.25px}
+.intro-loader{height:3px;width:130px;background:#ffffff25;border-radius:10px;overflow:hidden}
+.intro-loader i{display:block;height:100%;width:100%;background:#8eb1ff;transform:scaleX(0);transform-origin:left;animation:loaderFill 1.35s ease .12s forwards}
+.intro-skip{margin-top:22px;border:1px solid #ffffff35;background:#ffffff0b;color:#dbe6f7;border-radius:30px;padding:7px 15px;font-size:10px;cursor:pointer}
+.intro-skip:hover{background:#ffffff19}
+@keyframes introRise{from{opacity:0;transform:translateY(17px)}to{opacity:1;transform:translateY(0)}}
+@keyframes markPop{from{opacity:0;transform:scale(.72) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes loaderFill{to{transform:scaleX(1)}}
+.js-reveal{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
+.js-reveal.is-visible{opacity:1;transform:translateY(0)}
+.hero-copy>*{animation:heroEnter .65s both}
+.hero-copy>*:nth-child(1){animation-delay:.08s}.hero-copy>*:nth-child(2){animation-delay:.16s}.hero-copy>*:nth-child(3){animation-delay:.24s}.hero-copy>*:nth-child(4){animation-delay:.32s}.hero-copy>*:nth-child(5){animation-delay:.4s}
+@keyframes heroEnter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8eafff;outline-offset:3px}
+.nav-links a{transition:color .2s ease}
+.nav-links a:after{transition:transform .2s ease}
+.search-box input::placeholder,.modal input::placeholder,.modal textarea::placeholder{color:#9aa8b9}
+.empty-state{border-radius:16px;background:linear-gradient(145deg,#fbfcff,#f5f8fd)}
+.item-card,.id-register-card,.stat,.step{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.id-register-card:hover{transform:translateY(-3px);box-shadow:0 19px 42px #17365712}
+.btn:focus-visible,.small-action:focus-visible{outline-offset:4px}
+.menu-toggle{border-radius:9px;padding:7px 10px;transition:background .2s}
+.menu-toggle:hover{background:#edf3ff}
+@media(max-width:800px){.topbar{padding-left:5%;padding-right:5%}.nav-links{box-shadow:0 18px 35px #17365718;border:1px solid #e8edf5}.nav-links.open{animation:menuDrop .2s ease both}@keyframes menuDrop{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.js-reveal{opacity:1;transform:none}.intro-screen{display:none!important}}
