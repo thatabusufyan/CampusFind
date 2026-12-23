@@ -183,34 +183,39 @@ $("idLookupForm").addEventListener("submit",event=>{
 render();
 
 
-/* Entrance animation, scroll reveals and navigation polish */
+
+/* Entrance animation and automatic soft intro sound */
 (function(){
-  const intro=$("introScreen"),skip=$("skipIntro"),soundToggle=$("soundToggle");
-  let ambientAudio=null,ambientNodes=[];
+  const intro=$("introScreen");
+  let ambientAudio=null,ambientStarted=false;
   const startAmbientSound=()=>{
-    if(ambientAudio)return;
+    if(ambientStarted)return;
     const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-    if(!AudioContextClass){if(soundToggle)soundToggle.textContent="Sound unavailable";return;}
+    if(!AudioContextClass)return;
     try{
       ambientAudio=new AudioContextClass();
-      const master=ambientAudio.createGain();master.gain.setValueAtTime(0,ambientAudio.currentTime);master.gain.linearRampToValueAtTime(.055,ambientAudio.currentTime+1.8);master.connect(ambientAudio.destination);
-      [110,164.81,220].forEach((frequency,index)=>{
+      const master=ambientAudio.createGain();
+      master.gain.setValueAtTime(0,ambientAudio.currentTime);
+      master.gain.linearRampToValueAtTime(.045,ambientAudio.currentTime+.8);
+      master.gain.setTargetAtTime(0,ambientAudio.currentTime+3.6,0.7);
+      master.connect(ambientAudio.destination);
+      [130.81,164.81,196].forEach((frequency,index)=>{
         const osc=ambientAudio.createOscillator(),gain=ambientAudio.createGain(),filter=ambientAudio.createBiquadFilter();
-        osc.type="sine";osc.frequency.value=frequency;filter.type="lowpass";filter.frequency.value=420;
-        gain.gain.value=[.42,.23,.12][index];osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start();ambientNodes.push(osc);
+        osc.type="sine";osc.frequency.value=frequency;filter.type="lowpass";filter.frequency.value=360;
+        gain.gain.value=[.36,.2,.1][index];osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start();
+        osc.stop(ambientAudio.currentTime+5);
       });
-      ambientNodes.push(master);soundToggle.textContent="♫ Sound on";
+      ambientStarted=true;
       ambientAudio.resume().catch(()=>{});
-    }catch(error){if(soundToggle)soundToggle.textContent="Sound unavailable";}
+    }catch(error){}
   };
-  soundToggle?.addEventListener("click",startAmbientSound);
-
+  // Attempt immediately; browsers that block autoplay resume on the visitor's first gesture.
+  startAmbientSound();
+  ["pointerdown","keydown","touchstart"].forEach(type=>document.addEventListener(type,startAmbientSound,{once:true,passive:true}));
   if(intro){
     const dismiss=()=>{intro.classList.add("is-leaving");window.setTimeout(()=>intro.remove(),600);};
-    const timer=window.setTimeout(dismiss,4700);
-    skip?.addEventListener("click",()=>{window.clearTimeout(timer);dismiss();});
+    window.setTimeout(dismiss,4700);
   }
-
   const progress=$("pageProgress");
   const updateProgress=()=>{
     if(!progress)return;
@@ -218,33 +223,23 @@ render();
     progress.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+"%";
   };
   window.addEventListener("scroll",updateProgress,{passive:true});
-  window.addEventListener("resize",updateProgress);
-  updateProgress();
-
+  window.addEventListener("resize",updateProgress);updateProgress();
   const revealTargets=document.querySelectorAll(".stats,.browse-section,.id-finder-section,.how-section,.notice,footer");
   revealTargets.forEach(element=>element.classList.add("js-reveal"));
   if("IntersectionObserver" in window){
-    const observer=new IntersectionObserver(entries=>{
-      entries.forEach(entry=>{
-        if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target);}
-      });
-    },{threshold:.08});
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target);}
+    }),{threshold:.08});
     revealTargets.forEach(element=>observer.observe(element));
-  }else{revealTargets.forEach(element=>element.classList.add("is-visible"));}
-
+  }else revealTargets.forEach(element=>element.classList.add("is-visible"));
   const navLinks=[...document.querySelectorAll('.nav-links a[href^="#"]')];
   const sections=navLinks.map(link=>$(link.getAttribute("href").slice(1))).filter(Boolean);
   if("IntersectionObserver" in window){
-    const navObserver=new IntersectionObserver(entries=>{
-      entries.forEach(entry=>{
-        if(entry.isIntersecting){
-          navLinks.forEach(link=>link.classList.toggle("active",link.getAttribute("href")==="#"+entry.target.id));
-        }
-      });
-    },{rootMargin:"-25% 0px -65% 0px",threshold:0});
+    const navObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      if(entry.isIntersecting)navLinks.forEach(link=>link.classList.toggle("active",link.getAttribute("href")==="#"+entry.target.id));
+    }),{rootMargin:"-25% 0px -65% 0px",threshold:0});
     sections.forEach(section=>navObserver.observe(section));
   }
-
   const menu=$("menuToggle"),nav=$("navLinks");
   const closeMenu=()=>{nav?.classList.remove("open");menu?.setAttribute("aria-expanded","false");};
   menu?.setAttribute("aria-expanded","false");
